@@ -1,0 +1,31 @@
+name: Publicar PDF definitivo Actividad 6
+
+on:
+  push:
+    branches: [actividad6-agrovision-final]
+    paths:
+      - 'Actividad4_AgroVision/.pdf_parts/**'
+      - '.github/workflows/publish-activity6-final-pdf.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: actividad6-agrovision-final
+      - name: Reconstruir PDF definitivo
+        run: |
+          cat Actividad4_AgroVision/.pdf_parts/part_* | base64 --decode > Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf
+          pdfinfo Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf | grep Pages
+      - name: Publicar y retirar partes temporales
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf
+          git rm -r Actividad4_AgroVision/.pdf_parts
+          git commit -m "docs: publicar PDF definitivo Actividad 6"
+          git push origin HEAD:actividad6-agrovision-final
