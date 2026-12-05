@@ -19,7 +19,8 @@ jobs:
           ref: actividad6-agrovision-final
       - name: Reconstruir PDF definitivo
         run: |
-          cat Actividad4_AgroVision/.pdf_parts/part_* | base64 --decode > Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf
+          cat Actividad4_AgroVision/.pdf_parts/part_* | base64 --decode > /tmp/actividad6.pdf.gz
+          gzip -dc /tmp/actividad6.pdf.gz > Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf
           pdfinfo Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf | grep 'Pages: *18'
       - name: Publicar y retirar partes temporales
         run: |
