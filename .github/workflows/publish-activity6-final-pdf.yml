@@ -4,30 +4,76 @@ on:
   push:
     branches: [actividad6-agrovision-final]
     paths:
-      - 'Actividad4_AgroVision/.pdf_xz_parts/READY'
+      - 'Actividad4_AgroVision/app/**'
+      - 'Actividad4_AgroVision/tests/**'
+      - 'Actividad4_AgroVision/scripts/capture_screenshots.py'
+      - 'Actividad4_AgroVision/scripts/build_activity6_report.py'
+      - '.github/workflows/publish-activity6-final-pdf.yml'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  publish:
+  build-final-pdf:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Actividad4_AgroVision
     steps:
       - uses: actions/checkout@v4
         with:
           ref: actividad6-agrovision-final
-      - name: Reconstruir PDF definitivo
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Instalar dependencias
         run: |
-          cat Actividad4_AgroVision/.pdf_xz_parts/part_* | base64 --decode > /tmp/actividad6.pdf.xz
-          xz -dc /tmp/actividad6.pdf.xz > Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf
-          pdfinfo Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf | grep 'Pages: *18'
-      - name: Publicar y retirar partes temporales
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install playwright reportlab
+          python -m playwright install --with-deps chromium
+
+      - name: Ejecutar pruebas
+        run: pytest -q
+
+      - name: Crear imágenes de demostración
+        run: python scripts/create_demo_images.py
+
+      - name: Iniciar AgroVision
+        run: |
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/agrovision.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/agrovision.log
+          exit 1
+
+      - name: Generar capturas reales
+        run: python scripts/capture_screenshots.py
+
+      - name: Generar PDF final
+        run: python scripts/build_activity6_report.py
+
+      - name: Validar PDF
+        run: |
+          test -s docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf
+          pdfinfo docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf | grep 'Pages: *18'
+
+      - name: Publicar PDF y limpiar temporales
+        working-directory: .
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf
-          git rm -r Actividad4_AgroVision/.pdf_xz_parts
           if [ -d Actividad4_AgroVision/.pdf_parts ]; then git rm -r Actividad4_AgroVision/.pdf_parts; fi
-          git commit -m "docs: publicar PDF definitivo Actividad 6"
-          git push origin HEAD:actividad6-agrovision-final
+          if [ -d Actividad4_AgroVision/.pdf_xz_parts ]; then git rm -r Actividad4_AgroVision/.pdf_xz_parts; fi
+          if git diff --cached --quiet; then
+            echo "PDF ya actualizado"
+          else
+            git commit -m "docs: publicar PDF definitivo Actividad 6"
+            git push origin HEAD:actividad6-agrovision-final
+          fi
