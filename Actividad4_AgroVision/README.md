@@ -1,38 +1,50 @@
-# AgroVision 2.0 - Entrega final del proyecto
+# AgroVision 3.0 - Entrega final del proyecto
 
-Versión final de **AgroVision** para la **Actividad 6 - Entrega final del proyecto** de Proyecto de Software. La implementación da continuidad a la formulación de la Actividad 2 y al prototipo funcional de la Actividad 4.
+Versión final ampliada de **AgroVision** para la **Actividad 6 - Entrega final del proyecto** de Proyecto de Software. La implementación da continuidad a la formulación de la Actividad 2 y al prototipo funcional de la Actividad 4.
 
-## Qué cambió en la entrega final
+## Funcionalidades principales
 
-- Backend refactorizado a **programación orientada a objetos (POO)**.
-- Modelo de dominio con `Crop`, `AnalysisStatus` y `AnalysisResult`.
-- Procesamiento encapsulado en `ImageAnalyzer`.
-- Persistencia encapsulada en `SQLiteAnalysisRepository`.
-- Caso de uso centralizado en `AnalysisService`.
-- API FastAPI 2.0 que delega responsabilidades en las clases anteriores.
-- Trazabilidad explícita entre interfaz, endpoints, clases y campos JSON.
-- Suite ampliada a **7 pruebas automatizadas**.
-- Manual técnico y documentación de la entrega final en `docs/`.
+- Registro e inicio de sesión por usuario.
+- Dashboard con total de análisis, porcentajes por estado y puntaje promedio.
+- Distribución de análisis por cultivo.
+- Registro de lotes/cultivos con ubicación.
+- Nuevo análisis de imagen asociado opcionalmente a un lote.
+- Historial completo con filtros por cultivo y estado.
+- Perfil de usuario y cierre de sesión.
+- Persistencia con SQLite.
+- API REST documentada con Swagger.
+- Arquitectura orientada a objetos.
+- Pruebas automatizadas en Python 3.12 y 3.14.
 
-## Arquitectura final
+## Pantallas
+
+1. Inicio de sesión / registro.
+2. Dashboard.
+3. Nuevo análisis.
+4. Historial.
+5. Mis cultivos.
+6. Mi perfil.
+
+## Arquitectura
 
 ```text
-Interfaz web (HTML/CSS/JS)
-          |
-          v
-     FastAPI / API
-          |
-          v
-   AnalysisService
-      /       \
-     v         v
-ImageAnalyzer  SQLiteAnalysisRepository
-     |                  |
-     v                  v
-AnalysisResult       SQLite
+Interfaz web
+    |
+    v
+FastAPI
+    |
+    +--> AuthService ------> usuarios / sesiones
+    |
+    +--> PlotService ------> lotes
+    |
+    +--> AnalysisService
+             |
+             +--> ImageAnalyzer
+             |
+             +--> SQLiteAnalysisRepository
 ```
 
-## Instalación recomendada en Windows / PowerShell
+## Instalación en Windows / PowerShell
 
 ```powershell
 git clone -b actividad6-agrovision-final https://github.com/YanuardStevinMB/trabajos.git
@@ -50,33 +62,10 @@ Abrir:
 
 ## Pruebas
 
-```powershell
-.\.venv\Scripts\python.exe -m pytest -q
-```
-
-Resultado de validación de la versión final: **7 passed**.
-
-## Docker
-
-```bash
-docker compose up --build
-```
-
-## Estructura principal
-
-```text
-app/
-  domain.py       objetos y enumeraciones del dominio
-  analyzer.py     clase ImageAnalyzer
-  database.py     clase SQLiteAnalysisRepository
-  services.py     clase AnalysisService
-  main.py         endpoints HTTP / FastAPI
-  static/         interfaz web
-tests/            pruebas automatizadas
-docs/             manual técnico y trazabilidad
-```
+La versión ampliada ejecuta **10 pruebas automatizadas**. El workflow de GitHub Actions finalizó correctamente tanto en Python 3.12 como en Python 3.14.
 
 ## Integrantes
+
 - Jesús Santiago Castillo Moyano
 - Yanuard Stevin Montialegre Bonilla
 - Luis Enrique Lemus Duque
