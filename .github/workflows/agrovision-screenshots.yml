@@ -1,0 +1,41 @@
+name: Capturas AgroVision 3.0
+
+on:
+  push:
+    branches: [actividad6-agrovision-final]
+    paths:
+      - 'Actividad4_AgroVision/app/**'
+      - 'Actividad4_AgroVision/scripts/capture_screenshots.py'
+      - '.github/workflows/agrovision-screenshots.yml'
+  workflow_dispatch:
+
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Actividad4_AgroVision
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements.txt
+      - run: pip install playwright
+      - run: python -m playwright install --with-deps chromium
+      - run: python scripts/create_demo_images.py
+      - name: Iniciar aplicación
+        run: |
+          nohup uvicorn app.main:app --host 127.0.0.1 --port 8000 > /tmp/agrovision.log 2>&1 &
+          for i in {1..30}; do
+            if curl -fsS http://127.0.0.1:8000/health >/dev/null; then exit 0; fi
+            sleep 1
+          done
+          cat /tmp/agrovision.log
+          exit 1
+      - run: python scripts/capture_screenshots.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: agrovision-v3-screenshots
+          path: Actividad4_AgroVision/evidencias_v3/*.png
+          retention-days: 30
