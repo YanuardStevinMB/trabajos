@@ -46,3 +46,29 @@ class AnalysisResult:
         data = asdict(self)
         data["status"] = self.status.value
         return data
+
+
+@dataclass(frozen=True)
+class User:
+    id: int
+    name: str
+    email: str
+    created_at: str
+
+    def to_dict(self) -> dict:
+        return asdict(self)
+
+
+@dataclass(frozen=True)
+class Plot:
+    id: int
+    user_id: int
+    name: str
+    crop: Crop
+    location: str
+    created_at: str
+
+    def to_dict(self) -> dict:
+        data = asdict(self)
+        data["crop"] = self.crop.value
+        return data
