@@ -33,7 +33,7 @@ jobs:
         run: |
           python -m pip install --upgrade pip
           pip install -r requirements.txt
-          pip install playwright reportlab
+          pip install playwright reportlab pypdf
           python -m playwright install --with-deps chromium
 
       - name: Ejecutar pruebas
@@ -61,7 +61,13 @@ jobs:
       - name: Validar PDF
         run: |
           test -s docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf
-          pdfinfo docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf | grep 'Pages: *18'
+          python - <<'PY'
+from pypdf import PdfReader
+path = "docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf"
+pages = len(PdfReader(path).pages)
+print(f"Pages: {pages}")
+assert pages == 18, f"Se esperaban 18 páginas y se generaron {pages}"
+PY
 
       - name: Publicar PDF y limpiar temporales
         working-directory: .
