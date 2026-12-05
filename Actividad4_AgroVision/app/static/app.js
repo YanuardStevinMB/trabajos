@@ -128,7 +128,7 @@ dropzone.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preve
 function renderResult(data){
   $('emptyResult').hidden=true;$('resultContent').hidden=false;
   const badge=$('resultStatus');badge.className=`status ${statusClass(data.status)}`;badge.textContent=statusText(data.status);
-  $('healthScore').textContent=Math.round(data.health_score);$('resultLabel').textContent=data.label;$('confidence').textContent=data.confidence+'%';
+  $('healthScore').textContent=Math.round(data.health_score);$('resultLabel').textContent=data.label;$('confidence').textContent=data.confidence+'% (heurística)';
   $('greenRatio').textContent=data.green_ratio+'%';$('yellowRatio').textContent=data.yellow_ratio+'%';$('brownRatio').textContent=data.brown_ratio+'%';$('darkRatio').textContent=data.dark_ratio+'%';
   $('symptoms').innerHTML=data.symptoms.map(s=>`<li>${esc(s)}</li>`).join('');$('recommendation').textContent=data.recommendation;
   const deg=Math.max(0,Math.min(100,data.health_score));document.querySelector('.score-ring').style.background=`conic-gradient(var(--green) 0 ${deg}%, #e5ebe6 ${deg}% 100%)`;
