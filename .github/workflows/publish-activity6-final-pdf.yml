@@ -63,6 +63,13 @@ jobs:
           test -s docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf
           python -c 'from pypdf import PdfReader; p="docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf"; n=len(PdfReader(p).pages); print("Pages:", n); assert 18 <= n <= 24, f"Número de páginas inesperado: {n}"'
 
+      - name: Adjuntar PDF definitivo
+        uses: actions/upload-artifact@v4
+        with:
+          name: actividad6-pdf-final
+          path: Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf
+          retention-days: 30
+
       - name: Publicar PDF y limpiar temporales
         working-directory: .
         run: |
