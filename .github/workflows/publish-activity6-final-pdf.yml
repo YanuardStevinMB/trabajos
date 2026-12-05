@@ -4,8 +4,8 @@ on:
   push:
     branches: [actividad6-agrovision-final]
     paths:
-      - 'Actividad4_AgroVision/.pdf_parts/**'
-      - '.github/workflows/publish-activity6-final-pdf.yml'
+      - 'Actividad4_AgroVision/.pdf_parts/READY'
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -20,7 +20,7 @@ jobs:
       - name: Reconstruir PDF definitivo
         run: |
           cat Actividad4_AgroVision/.pdf_parts/part_* | base64 --decode > Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf
-          pdfinfo Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf | grep Pages
+          pdfinfo Actividad4_AgroVision/docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf | grep 'Pages: *18'
       - name: Publicar y retirar partes temporales
         run: |
           git config user.name "github-actions[bot]"
