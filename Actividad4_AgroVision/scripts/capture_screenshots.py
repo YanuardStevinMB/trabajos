@@ -60,7 +60,7 @@ with sync_playwright() as p:
     page.click('[data-view="analysis"]')
     page.wait_for_selector("#analysisScreen:not([hidden])")
     page.select_option("#plotSelect", str(plots[0]["id"]))
-    page.set_input_files("#imageInput", str(ROOT / "demo_images" / "hoja_saludable.png"))
+    page.set_input_files("#imageInput", str(ROOT / "demo_images" / "hoja_afectada.png"))
     page.click("#submitButton")
     page.wait_for_selector("#resultContent:not([hidden])")
     shot(page, "04_analisis_resultado.png")
