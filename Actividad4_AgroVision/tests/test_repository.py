@@ -20,11 +20,28 @@ def result() -> AnalysisResult:
     )
 
 
+def create_user(repo: SQLiteAnalysisRepository) -> int:
+    user = repo.create_user("Usuario", "repo@example.com", "hash", "salt")
+    return user.id
+
+
 def test_repository_persists_and_reports_stats(tmp_path: Path):
     repo = SQLiteAnalysisRepository(tmp_path / "repository.db")
     repo.initialize()
-    new_id = repo.save(Crop.CAFE, "hoja.png", result())
-    saved = repo.get(new_id)
+    user_id = create_user(repo)
+    plot = repo.create_plot(user_id, "Lote 1", Crop.CAFE, "Neiva")
+    new_id = repo.save(user_id, Crop.CAFE, "hoja.png", result(), plot.id)
+    saved = repo.get(user_id, new_id)
     assert saved is not None
     assert saved["status"] == "SALUDABLE"
-    assert repo.stats() == {"total": 1, "healthy": 1, "observation": 0, "affected": 0}
+    assert saved["plot_name"] == "Lote 1"
+
+    stats = repo.stats(user_id)
+    assert stats["total"] == 1
+    assert stats["healthy"] == 1
+    assert stats["healthy_pct"] == 100.0
+    assert stats["avg_score"] == 88.0
+
+    plots = repo.list_plots(user_id)
+    assert plots[0]["analysis_count"] == 1
+    assert plots[0]["avg_score"] == 88.0
