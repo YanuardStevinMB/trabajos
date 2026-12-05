@@ -1,21 +1,172 @@
-<!doctype html><html lang="es"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="AgroVision - prototipo funcional para análisis preventivo de cultivos mediante imágenes.">
-<title>AgroVision | Detección temprana</title><link rel="stylesheet" href="/static/styles.css"></head>
-<body><header class="topbar"><div class="brand"><div class="brand-mark">A</div><div><strong>AgroVision</strong><span>Monitoreo preventivo de cultivos</span></div></div><div class="prototype-badge">Prototipo académico funcional</div></header>
-<main class="shell">
-<section class="hero"><div><p class="eyebrow">Ingeniería de Software · IBERO</p><h1>Detección temprana de posibles afectaciones en cultivos</h1><p class="hero-copy">Carga una fotografía de una hoja o fruto. El prototipo analiza patrones visuales simples, registra el resultado y conserva un historial para seguimiento.</p></div><div class="hero-card"><span class="hero-card-icon">✓</span><div><strong>No reemplaza un diagnóstico agronómico.</strong><br><small>El resultado es orientativo y debe validarse con un profesional.</small></div></div></section>
-<section class="stats"><article><span>Total análisis</span><strong id="statTotal">0</strong></article><article><span>Saludables</span><strong id="statHealthy">0</strong></article><article><span>En observación</span><strong id="statObservation">0</strong></article><article><span>Posible afectación</span><strong id="statAffected">0</strong></article></section>
-<section class="grid-main">
-<article class="panel"><div class="panel-title"><div><p class="step">PASO 1</p><h2>Analizar cultivo</h2></div><span class="pill">JPG · PNG · WEBP</span></div>
-<form id="analysisForm"><label class="field"><span>Cultivo</span><select id="crop" required></select></label>
-<label class="dropzone" id="dropzone" tabindex="0"><input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" required><img id="preview" alt="Vista previa" hidden><div id="dropContent"><div class="upload-icon">↑</div><strong>Selecciona o arrastra una fotografía</strong><span>Máximo 8 MB. Procura buena luz y enfoque.</span></div></label>
-<div class="filename" id="filename">Ningún archivo seleccionado.</div><button id="submitButton" type="submit">Analizar imagen</button><p class="form-message" id="formMessage"></p></form></article>
-<article class="panel"><div class="panel-title"><div><p class="step">PASO 2</p><h2>Resultado</h2></div><span class="status neutral" id="resultStatus">Sin análisis</span></div>
-<div class="empty-result" id="emptyResult"><div class="leaf">⌁</div><p>Realiza un análisis para ver el puntaje visual, los patrones detectados y la recomendación.</p></div>
-<div id="resultContent" hidden><div class="score-wrap"><div class="score-ring"><strong id="healthScore">0</strong><span>/100</span></div><div><small>Puntaje visual</small><h3 id="resultLabel">-</h3><p>Confianza estimada: <strong id="confidence">-</strong></p></div></div>
-<div class="metrics"><div><span>Tejido verde</span><strong id="greenRatio">-</strong></div><div><span>Amarillamiento</span><strong id="yellowRatio">-</strong></div><div><span>Zonas marrones</span><strong id="brownRatio">-</strong></div><div><span>Manchas oscuras</span><strong id="darkRatio">-</strong></div></div>
-<div class="note"><strong>Patrones observados</strong><ul id="symptoms"></ul></div><div class="recommendation"><strong>Recomendación</strong><p id="recommendation"></p></div></div></article></section>
-<section class="panel history-panel"><div class="panel-title"><div><p class="step">SEGUIMIENTO</p><h2>Historial reciente</h2></div><button class="secondary" id="refreshButton">Actualizar</button></div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Cultivo</th><th>Archivo</th><th>Resultado</th><th>Puntaje</th></tr></thead><tbody id="historyBody"><tr><td colspan="5" class="empty-table">Aún no hay análisis registrados.</td></tr></tbody></table></div></section>
-<section class="process"><div><span>1</span><strong>Recolección</strong><p>Fotografía clara del cultivo.</p></div><div><span>2</span><strong>Procesamiento</strong><p>Métricas visuales de color y contraste.</p></div><div><span>3</span><strong>Resultado</strong><p>Clasificación orientativa y recomendación.</p></div><div><span>4</span><strong>Refinamiento</strong><p>Historial y retroalimentación del prototipo.</p></div></section>
-</main><footer>Actividad 4 - Diseño del prototipo · Proyecto de Software · Corporación Universitaria Iberoamericana</footer><script src="/static/app.js"></script></body></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="AgroVision - monitoreo preventivo de cultivos mediante análisis de imágenes.">
+  <title>AgroVision | Gestión de cultivos</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <section id="authView" class="auth-shell">
+    <div class="auth-brand">
+      <div class="brand-mark">A</div>
+      <div><strong>AgroVision</strong><span>Monitoreo preventivo de cultivos</span></div>
+    </div>
+    <div class="auth-grid">
+      <div class="auth-copy">
+        <p class="eyebrow">Proyecto de Software · IBERO</p>
+        <h1>Convierte fotografías del cultivo en seguimiento organizado.</h1>
+        <p>Registra tus lotes, analiza imágenes, consulta porcentajes de estado y conserva el historial de cada evaluación en un solo lugar.</p>
+        <div class="auth-benefits">
+          <span>✓ Análisis visual preventivo</span>
+          <span>✓ Historial por usuario</span>
+          <span>✓ Dashboard con indicadores</span>
+        </div>
+      </div>
+      <div class="auth-card">
+        <div class="auth-tabs">
+          <button class="auth-tab active" data-auth-tab="login">Ingresar</button>
+          <button class="auth-tab" data-auth-tab="register">Crear cuenta</button>
+        </div>
+        <form id="loginForm" class="auth-form">
+          <h2>Bienvenido</h2>
+          <p>Ingresa para continuar con el monitoreo.</p>
+          <label><span>Correo</span><input id="loginEmail" type="email" required placeholder="correo@ejemplo.com"></label>
+          <label><span>Contraseña</span><input id="loginPassword" type="password" required minlength="6" placeholder="••••••••"></label>
+          <button type="submit">Iniciar sesión</button>
+          <p class="form-message" id="loginMessage"></p>
+        </form>
+        <form id="registerForm" class="auth-form" hidden>
+          <h2>Crear cuenta</h2>
+          <p>Registra tu perfil para guardar lotes e historiales.</p>
+          <label><span>Nombre</span><input id="registerName" required minlength="2" placeholder="Tu nombre"></label>
+          <label><span>Correo</span><input id="registerEmail" type="email" required placeholder="correo@ejemplo.com"></label>
+          <label><span>Contraseña</span><input id="registerPassword" type="password" required minlength="6" placeholder="Mínimo 6 caracteres"></label>
+          <button type="submit">Registrarme</button>
+          <p class="form-message" id="registerMessage"></p>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <div id="appView" class="app-layout" hidden>
+    <aside class="sidebar">
+      <div class="sidebar-brand"><div class="brand-mark">A</div><div><strong>AgroVision</strong><span>Gestión agrícola</span></div></div>
+      <nav>
+        <button class="nav-item active" data-view="dashboard"><span>⌂</span> Dashboard</button>
+        <button class="nav-item" data-view="analysis"><span>＋</span> Nuevo análisis</button>
+        <button class="nav-item" data-view="history"><span>↺</span> Historial</button>
+        <button class="nav-item" data-view="plots"><span>◇</span> Mis cultivos</button>
+        <button class="nav-item" data-view="profile"><span>◎</span> Mi perfil</button>
+      </nav>
+      <div class="sidebar-note"><strong>Uso académico</strong><p>Los resultados son orientativos y no reemplazan un diagnóstico agronómico.</p></div>
+    </aside>
+
+    <main class="workspace">
+      <header class="workspace-header">
+        <div><p class="eyebrow" id="viewEyebrow">RESUMEN</p><h1 id="viewTitle">Dashboard</h1></div>
+        <div class="user-chip"><div class="avatar" id="userInitial">U</div><div><strong id="userName">Usuario</strong><span id="userEmail">correo</span></div></div>
+      </header>
+
+      <section id="dashboardScreen" class="screen">
+        <div class="welcome-card">
+          <div><p class="eyebrow">ESTADO GENERAL</p><h2 id="welcomeTitle">Hola</h2><p>Consulta el comportamiento de tus análisis y prioriza los cultivos que requieren seguimiento.</p></div>
+          <button data-go="analysis">Realizar nuevo análisis</button>
+        </div>
+        <div class="stats-grid">
+          <article class="stat-card"><span>Total análisis</span><strong id="statTotal">0</strong><small>registros acumulados</small></article>
+          <article class="stat-card"><span>Saludables</span><strong id="statHealthyPct">0%</strong><small id="statHealthy">0 registros</small></article>
+          <article class="stat-card"><span>En observación</span><strong id="statObservationPct">0%</strong><small id="statObservation">0 registros</small></article>
+          <article class="stat-card"><span>Posible afectación</span><strong id="statAffectedPct">0%</strong><small id="statAffected">0 registros</small></article>
+          <article class="stat-card accent"><span>Puntaje promedio</span><strong id="statAverage">0</strong><small>sobre 100</small></article>
+        </div>
+        <div class="dashboard-grid">
+          <article class="panel">
+            <div class="panel-title"><div><p class="step">DISTRIBUCIÓN</p><h2>Análisis por cultivo</h2></div></div>
+            <div id="cropChart" class="bar-chart"><p class="empty-copy">Aún no hay datos para graficar.</p></div>
+          </article>
+          <article class="panel">
+            <div class="panel-title"><div><p class="step">ÚLTIMOS MOVIMIENTOS</p><h2>Actividad reciente</h2></div><button class="secondary" data-go="history">Ver historial</button></div>
+            <div id="recentActivity" class="activity-list"><p class="empty-copy">Aún no hay análisis registrados.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="analysisScreen" class="screen" hidden>
+        <div class="grid-main">
+          <article class="panel">
+            <div class="panel-title"><div><p class="step">PASO 1</p><h2>Analizar cultivo</h2></div><span class="pill">JPG · PNG · WEBP</span></div>
+            <form id="analysisForm">
+              <div class="form-grid">
+                <label class="field"><span>Lote registrado</span><select id="plotSelect"><option value="">Sin lote específico</option></select></label>
+                <label class="field"><span>Cultivo</span><select id="crop" required></select></label>
+              </div>
+              <label class="dropzone" id="dropzone" tabindex="0">
+                <input id="imageInput" type="file" accept="image/jpeg,image/png,image/webp" required>
+                <img id="preview" alt="Vista previa" hidden>
+                <div id="dropContent"><div class="upload-icon">↑</div><strong>Selecciona o arrastra una fotografía</strong><span>Máximo 8 MB. Procura buena luz y enfoque.</span></div>
+              </label>
+              <div class="filename" id="filename">Ningún archivo seleccionado.</div>
+              <button id="submitButton" type="submit">Analizar imagen</button>
+              <p class="form-message" id="formMessage"></p>
+            </form>
+          </article>
+          <article class="panel">
+            <div class="panel-title"><div><p class="step">PASO 2</p><h2>Resultado</h2></div><span class="status neutral" id="resultStatus">Sin análisis</span></div>
+            <div class="empty-result" id="emptyResult"><div class="leaf">⌁</div><p>Realiza un análisis para ver puntaje, patrones y recomendación.</p></div>
+            <div id="resultContent" hidden>
+              <div class="score-wrap"><div class="score-ring"><strong id="healthScore">0</strong><span>/100</span></div><div><small>Puntaje visual</small><h3 id="resultLabel">-</h3><p>Confianza: <strong id="confidence">-</strong></p></div></div>
+              <div class="metrics"><div><span>Tejido verde</span><strong id="greenRatio">-</strong></div><div><span>Amarillamiento</span><strong id="yellowRatio">-</strong></div><div><span>Zonas marrones</span><strong id="brownRatio">-</strong></div><div><span>Manchas oscuras</span><strong id="darkRatio">-</strong></div></div>
+              <div class="note"><strong>Patrones observados</strong><ul id="symptoms"></ul></div>
+              <div class="recommendation"><strong>Recomendación</strong><p id="recommendation"></p></div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section id="historyScreen" class="screen" hidden>
+        <article class="panel">
+          <div class="panel-title"><div><p class="step">SEGUIMIENTO</p><h2>Historial de análisis</h2></div><button class="secondary" id="refreshButton">Actualizar</button></div>
+          <div class="filters">
+            <label><span>Cultivo</span><select id="historyCrop"><option value="">Todos</option></select></label>
+            <label><span>Estado</span><select id="historyStatus"><option value="">Todos</option><option value="SALUDABLE">Saludable</option><option value="OBSERVACION">En observación</option><option value="POSIBLE_AFECTACION">Posible afectación</option></select></label>
+          </div>
+          <div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Lote</th><th>Cultivo</th><th>Archivo</th><th>Resultado</th><th>Puntaje</th></tr></thead><tbody id="historyBody"><tr><td colspan="6" class="empty-table">Aún no hay análisis registrados.</td></tr></tbody></table></div>
+        </article>
+      </section>
+
+      <section id="plotsScreen" class="screen" hidden>
+        <div class="plots-layout">
+          <article class="panel">
+            <div class="panel-title"><div><p class="step">REGISTRO</p><h2>Registrar cultivo o lote</h2></div></div>
+            <form id="plotForm">
+              <label class="field"><span>Nombre del lote</span><input id="plotName" required minlength="2" placeholder="Ej. Lote La Esperanza"></label>
+              <label class="field"><span>Cultivo</span><select id="plotCrop" required></select></label>
+              <label class="field"><span>Ubicación o referencia</span><input id="plotLocation" placeholder="Ej. Vereda El Caguán, Neiva"></label>
+              <button type="submit">Guardar lote</button>
+              <p class="form-message" id="plotMessage"></p>
+            </form>
+          </article>
+          <article class="panel">
+            <div class="panel-title"><div><p class="step">MIS CULTIVOS</p><h2>Lotes registrados</h2></div></div>
+            <div id="plotsList" class="plot-list"><p class="empty-copy">Aún no has registrado lotes.</p></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="profileScreen" class="screen" hidden>
+        <article class="panel profile-card">
+          <div class="profile-avatar" id="profileInitial">U</div>
+          <h2 id="profileName">Usuario</h2>
+          <p id="profileEmail">correo</p>
+          <div class="profile-meta"><span>Cuenta activa</span><strong id="profileDate">-</strong></div>
+          <button class="danger-button" id="logoutButton">Cerrar sesión</button>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
