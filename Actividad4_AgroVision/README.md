@@ -1,107 +1,80 @@
-# AgroVision - Prototipo funcional
+# AgroVision 2.0 - Entrega final del proyecto
 
-Prototipo de la **Actividad 4 - Diseño del prototipo** de la asignatura Proyecto de Software, como continuidad de la formulación del proyecto **“Desarrollo de un software para la detección temprana de enfermedades en cultivos agrícolas mediante análisis de imágenes”**.
+Versión final de **AgroVision** para la **Actividad 6 - Entrega final del proyecto** de Proyecto de Software. La implementación da continuidad a la formulación de la Actividad 2 y al prototipo funcional de la Actividad 4.
 
-## Funcionalidades
-- Selección de cultivo: café, yuca, banano, plátano o aguacate.
-- Carga y vista previa de JPG, PNG y WEBP.
-- Análisis visual preventivo basado en métricas de color, brillo y contraste.
-- Clasificación orientativa: saludable, en observación o posible afectación.
-- Puntaje visual, confianza, patrones y recomendación.
-- Persistencia con SQLite e historial de resultados.
-- API REST con Swagger (`/docs`).
-- Pruebas automatizadas y GitHub Actions.
-- Ejecución local o con Docker.
+## Qué cambió en la entrega final
 
-> **Importante:** el algoritmo incluido es una aproximación heurística para un prototipo académico. No reemplaza un diagnóstico agronómico ni debe usarse para indicar tratamientos.
+- Backend refactorizado a **programación orientada a objetos (POO)**.
+- Modelo de dominio con `Crop`, `AnalysisStatus` y `AnalysisResult`.
+- Procesamiento encapsulado en `ImageAnalyzer`.
+- Persistencia encapsulada en `SQLiteAnalysisRepository`.
+- Caso de uso centralizado en `AnalysisService`.
+- API FastAPI 2.0 que delega responsabilidades en las clases anteriores.
+- Trazabilidad explícita entre interfaz, endpoints, clases y campos JSON.
+- Suite ampliada a **7 pruebas automatizadas**.
+- Manual técnico y documentación de la entrega final en `docs/`.
 
-## Instalación rápida con Python
+## Arquitectura final
 
-Requisitos: Python 3.12 a 3.14.
-
-```bash
-python -m venv .venv
-# Windows
-.venv\Scripts\activate
-# Linux/macOS
-source .venv/bin/activate
-
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+```text
+Interfaz web (HTML/CSS/JS)
+          |
+          v
+     FastAPI / API
+          |
+          v
+   AnalysisService
+      /       \
+     v         v
+ImageAnalyzer  SQLiteAnalysisRepository
+     |                  |
+     v                  v
+AnalysisResult       SQLite
 ```
 
-Abrir: `http://localhost:8000`
-
-API: `http://localhost:8000/docs`
-
-### Nota para Python 3.14 en Windows
-
-El proyecto usa **Pillow 13.0.0**, que dispone de binarios precompilados para Python 3.14 en Windows. Si habías clonado una versión anterior del proyecto y apareció un error de compilación de Pillow/zlib, actualiza la rama y recrea el entorno virtual:
+## Instalación recomendada en Windows / PowerShell
 
 ```powershell
-git pull
-deactivate
-Remove-Item -Recurse -Force .venv
+git clone -b actividad6-agrovision-final https://github.com/YanuardStevinMB/trabajos.git
+cd trabajos/Actividad4_AgroVision
 python -m venv .venv
-.venv\Scripts\activate
-python -m pip install --upgrade pip
-pip install -r requirements.txt
-uvicorn app.main:app --reload
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
 ```
 
-En CMD, para eliminar el entorno anterior usa:
+Abrir:
+- Aplicación: http://localhost:8000
+- Swagger: http://localhost:8000/docs
 
-```cmd
-rmdir /s /q .venv
+## Pruebas
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
 ```
 
-## Instalación con Docker
+Resultado de validación de la versión final: **7 passed**.
+
+## Docker
 
 ```bash
 docker compose up --build
 ```
 
-Abrir: `http://localhost:8000`
-
-## Pruebas
-
-```bash
-pytest -q
-```
-
-## Imágenes de demostración
-
-```bash
-python scripts/create_demo_images.py
-```
-
-Se crearán `demo_images/hoja_saludable.png` y `demo_images/hoja_afectada.png`.
-
-## Estructura
+## Estructura principal
 
 ```text
 app/
-  main.py          API y endpoints
-  analyzer.py      procesamiento de imagen
-  database.py      persistencia SQLite
-  static/          interfaz web
-scripts/           utilidades de demostración
-tests/             pruebas automatizadas
-docs/              requisitos, ciclo, pruebas y evidencias
-.github/workflows/ integración continua
+  domain.py       objetos y enumeraciones del dominio
+  analyzer.py     clase ImageAnalyzer
+  database.py     clase SQLiteAnalysisRepository
+  services.py     clase AnalysisService
+  main.py         endpoints HTTP / FastAPI
+  static/         interfaz web
+tests/            pruebas automatizadas
+docs/             manual técnico y trazabilidad
 ```
-
-## Ciclo de prototipado aplicado
-1. Concepto.
-2. Recolección de requisitos.
-3. Diseño rápido.
-4. Construcción funcional.
-5. Evaluación.
-6. Refinamiento.
-7. Entrega.
-
-Ver `docs/02_ciclo_prototipo.md` para el detalle.
 
 ## Integrantes
 - Jesús Santiago Castillo Moyano
