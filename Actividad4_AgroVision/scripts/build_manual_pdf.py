@@ -5,7 +5,7 @@ import textwrap
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "docs" / "05_manual_tecnico.md"
+SOURCE = ROOT / "docs" / "07_entrega_final_actividad6.md"
 OUTPUT = ROOT / "docs" / "Actividad6_Manual_Tecnico_AgroVision.pdf"
 
 
