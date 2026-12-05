@@ -193,7 +193,7 @@ story += [
 ]
 
 # PAGE 4 - Architecture/domain
-domain_excerpt = "\n".join(domain.splitlines()[:70])
+domain_excerpt = "\n".join(domain.splitlines()[:46])
 story += [
     P("3. Arquitectura orientada a objetos", "H1X"),
     P("La API se implementa con FastAPI, framework que facilita la construcción y documentación de servicios HTTP (FastAPI, 2026). La estructura final evita que la capa web ejecute reglas de procesamiento o SQL directamente."),
@@ -288,9 +288,9 @@ story += [
 story += [
     P("9. Evidencias funcionales - autenticación", "H1X"),
     P("Las pantallas de ingreso y registro demuestran que el sistema administra cuentas y sesiones persistidas. Las contraseñas se derivan mediante PBKDF2-HMAC-SHA256 con salt."),
-    img("01_login.png", width=6.55*inch, height=4.78*inch),
+    img("01_login.png", width=5.45*inch, height=3.98*inch),
     P("Figura 1. Pantalla de inicio de sesión de AgroVision 3.1.", "CaptionX"),
-    img("02_registro.png", width=4.9*inch, height=3.58*inch),
+    img("02_registro.png", width=3.95*inch, height=2.88*inch),
     P("Figura 2. Registro de usuario.", "CaptionX"),
     PageBreak()
 ]
@@ -319,9 +319,9 @@ story += [
 story += [
     P("12. Evidencias funcionales - historial y cultivos", "H1X"),
     P("El historial permite filtrar por cultivo y estado. El registro de lotes agrega contexto a cada análisis y relaciona ubicación, cultivo y métricas acumuladas."),
-    img("05_historial.png", width=6.65*inch, height=4.84*inch),
+    img("05_historial.png", width=5.35*inch, height=3.9*inch),
     P("Figura 5. Historial de análisis con filtros.", "CaptionX"),
-    img("06_cultivos.png", width=5.2*inch, height=3.79*inch),
+    img("06_cultivos.png", width=4.05*inch, height=2.95*inch),
     P("Figura 6. Registro y consulta de lotes/cultivos.", "CaptionX"),
     PageBreak()
 ]
