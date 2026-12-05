@@ -1,4 +1,4 @@
-# AgroVision 3.0 - Entrega final del proyecto
+# AgroVision 3.1 - Entrega final del proyecto
 
 Versión final ampliada de **AgroVision** para la **Actividad 6 - Entrega final del proyecto** de Proyecto de Software. La implementación da continuidad a la formulación de la Actividad 2 y al prototipo funcional de la Actividad 4.
 
@@ -14,7 +14,10 @@ Versión final ampliada de **AgroVision** para la **Actividad 6 - Entrega final 
 - Persistencia con SQLite.
 - API REST documentada con Swagger.
 - Arquitectura orientada a objetos.
+- Procesamiento heurístico de imagen con región central para reducir influencia del fondo.
 - Pruebas automatizadas en Python 3.12 y 3.14.
+
+> La clasificación y la confianza son **heurísticas académicas**. No constituyen una probabilidad diagnóstica validada ni reemplazan el concepto de un profesional agronómico.
 
 ## Pantallas
 
@@ -44,6 +47,17 @@ FastAPI
              +--> SQLiteAnalysisRepository
 ```
 
+## Procesamiento de imágenes
+
+`ImageAnalyzer`:
+
+1. valida formato y resolución;
+2. recorta una región central de la fotografía para reducir suelo, manos y otros elementos del borde;
+3. calcula proporciones de verde, amarillo, marrón y zonas oscuras;
+4. calcula un puntaje visual;
+5. aplica reglas de clasificación que obligan a prestar atención cuando existen proporciones relevantes de zonas marrones;
+6. devuelve síntomas, recomendación y una confianza heurística.
+
 ## Instalación en Windows / PowerShell
 
 ```powershell
@@ -62,7 +76,7 @@ Abrir:
 
 ## Pruebas
 
-La versión ampliada ejecuta **10 pruebas automatizadas**. El workflow de GitHub Actions finalizó correctamente tanto en Python 3.12 como en Python 3.14.
+La versión final ejecuta **11 pruebas automatizadas**, incluyendo una prueba específica para verificar que una hoja verde con lesiones marrones no sea clasificada como saludable. GitHub Actions valida la rama en Python 3.12 y Python 3.14.
 
 ## Integrantes
 
