@@ -1,7 +1,7 @@
-name: AgroVision tests
+name: AgroVision final tests
 on:
   push:
-    branches: [actividad4-agrovision-prototipo]
+    branches: [actividad6-agrovision-final]
   pull_request:
 jobs:
   test:
