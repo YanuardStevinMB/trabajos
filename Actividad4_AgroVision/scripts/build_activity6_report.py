@@ -4,6 +4,9 @@ from pathlib import Path
 import re
 import textwrap
 
+import black
+import jsbeautifier
+
 from reportlab.lib import colors
 from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
 from reportlab.lib.pagesizes import letter
@@ -49,10 +52,11 @@ styles.add(ParagraphStyle(name="H1X", parent=styles["Heading1"], fontName="Arial
 styles.add(ParagraphStyle(name="H2X", parent=styles["Heading2"], fontName="ArialLike-Bold",
                           fontSize=12, leading=18, textColor=DARK, spaceBefore=8, spaceAfter=5))
 styles.add(ParagraphStyle(name="BodyX", parent=styles["BodyText"], fontName="ArialLike",
-                          fontSize=12, leading=18, textColor=DARK, alignment=TA_JUSTIFY,
-                          firstLineIndent=0.5*inch, spaceAfter=6))
+                          fontSize=12, leading=18, textColor=DARK, alignment=TA_LEFT,
+                          firstLineIndent=0.5*inch, spaceAfter=6, splitLongWords=0))
 styles.add(ParagraphStyle(name="BodyNoIndent", parent=styles["BodyText"], fontName="ArialLike",
-                          fontSize=12, leading=18, textColor=DARK, alignment=TA_JUSTIFY, spaceAfter=6))
+                          fontSize=12, leading=18, textColor=DARK, alignment=TA_LEFT,
+                          spaceAfter=6, splitLongWords=0))
 styles.add(ParagraphStyle(name="SmallX", parent=styles["BodyText"], fontName="ArialLike",
                           fontSize=9.5, leading=13, textColor=MUTED, spaceAfter=4))
 styles.add(ParagraphStyle(name="TableNum", parent=styles["BodyText"], fontName="ArialLike-Bold",
@@ -67,9 +71,11 @@ styles.add(ParagraphStyle(name="CodeX", fontName="Courier", fontSize=7.2, leadin
                           leftIndent=4, rightIndent=4, borderColor=LINE, borderWidth=0.4,
                           borderPadding=6, backColor=colors.HexColor("#F7F9F7"), spaceAfter=8))
 styles.add(ParagraphStyle(name="TableCell", parent=styles["BodyText"], fontName="ArialLike",
-                          fontSize=9.3, leading=12, textColor=DARK, alignment=TA_LEFT))
+                          fontSize=9.1, leading=11.5, textColor=DARK, alignment=TA_LEFT,
+                          splitLongWords=0, wordWrap=None))
 styles.add(ParagraphStyle(name="TableHead", parent=styles["BodyText"], fontName="ArialLike-Bold",
-                          fontSize=9.3, leading=12, textColor=DARK, alignment=TA_LEFT))
+                          fontSize=9.1, leading=11.5, textColor=DARK, alignment=TA_LEFT,
+                          splitLongWords=0, wordWrap=None))
 styles.add(ParagraphStyle(name="ReferenceX", parent=styles["BodyText"], fontName="ArialLike",
                           fontSize=12, leading=18, textColor=DARK, alignment=TA_LEFT,
                           leftIndent=0.5*inch, firstLineIndent=-0.5*inch, spaceAfter=6))
@@ -87,26 +93,31 @@ def footer(canvas, doc):
 def P(text, style="BodyX"):
     return Paragraph(text, styles[style])
 
-def _wrap_code_line(line: str, width: int = 88) -> list[str]:
-    if len(line) <= width:
-        return [line]
-    indent = re.match(r"\s*", line).group(0)
-    continuation = indent + "    "
-    return textwrap.wrap(
-        line,
-        width=width,
-        subsequent_indent=continuation,
-        break_long_words=True,
-        break_on_hyphens=False,
-        replace_whitespace=False,
-        drop_whitespace=False,
-    ) or [line]
+def _dedent_code(text: str) -> str:
+    return textwrap.dedent(text).strip()
 
-def code(text):
-    wrapped = []
-    for raw_line in text.rstrip().splitlines():
-        wrapped.extend(_wrap_code_line(raw_line))
-    return Preformatted("\n".join(wrapped), styles["CodeX"])
+def python_code(text: str):
+    source = _dedent_code(text)
+    try:
+        formatted = black.format_str(
+            source,
+            mode=black.Mode(line_length=76, string_normalization=False),
+        ).rstrip()
+    except (black.InvalidInput, AssertionError):
+        formatted = source
+    return Preformatted(formatted, styles["CodeX"])
+
+def javascript_code(text: str):
+    opts = jsbeautifier.default_options()
+    opts.indent_size = 2
+    opts.wrap_line_length = 76
+    opts.preserve_newlines = True
+    opts.max_preserve_newlines = 2
+    formatted = jsbeautifier.beautify(text.strip(), opts).rstrip()
+    return Preformatted(formatted, styles["CodeX"])
+
+def plain_code(text: str):
+    return Preformatted(textwrap.dedent(text).strip(), styles["CodeX"])
 
 def img(name, width=6.9*inch, height=None):
     path = SHOTS / name
@@ -179,11 +190,19 @@ def class_diagram():
     box(58, 20, 188, 82, "SQLiteAnalysisRepository", ["users / sessions", "plots / analyses", "save(), list(), stats()"])
     box(298, 20, 158, 82, "ImageAnalyzer", ["analyze()", "_calculate_metrics()", "_classify()"])
     arrow(234,245,74,207); arrow(234,245,234,207); arrow(234,245,394,207)
-    arrow(74,135,150,102); arrow(234,135,170,102); arrow(394,135,376,102)
+    arrow(74,135,150,102); arrow(234,135,170,102); arrow(360,135,246,88); arrow(414,135,376,102)
     return d
 
 def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
+
+def class_block(text, class_name):
+    pat = re.compile(
+        rf"^(?:@dataclass[^\n]*\n)?class {re.escape(class_name)}\b.*?(?=^(?:@dataclass[^\n]*\n)?class |\Z)",
+        re.M | re.S,
+    )
+    m = pat.search(text)
+    return m.group(0).rstrip() if m else f"# Clase {class_name} no encontrada"
 
 def method_block(text, method_name):
     pat = re.compile(rf"^    def {re.escape(method_name)}\b.*?(?=^    (?:def|@)|^class |\Z)", re.M | re.S)
@@ -299,7 +318,7 @@ story += [
 ]
 
 # PAGE 4 - Architecture/domain
-domain_excerpt = "\n".join(domain.splitlines()[:36])
+domain_excerpt = class_block(domain, "Crop") + "\n\n" + class_block(domain, "AnalysisStatus")
 story += [
     P("3. Arquitectura orientada a objetos", "H1X"),
     P("La API se implementa con FastAPI, framework que facilita la construcción y documentación de servicios HTTP (FastAPI, 2026). La estructura final evita que la capa web ejecute reglas de procesamiento o SQL directamente."),
@@ -315,7 +334,7 @@ story += [
         ["FastAPI", "Endpoints HTTP y composición de servicios."],
     ], [1.8*inch, 4.7*inch]),
     P("Fragmento de dominio", "H2X"),
-    code(domain_excerpt[:4200])
+    python_code(domain_excerpt[:4200])
 ]
 
 # PAGE 5 - class diagram and data model
@@ -342,20 +361,20 @@ story += [
     P("5. Autenticación y persistencia", "H1X"),
     P("La versión final recupera la evidencia técnica de autenticación y persistencia que estaba presente en versiones anteriores del manual. AuthService valida credenciales, deriva contraseñas y crea sesiones; SQLiteAnalysisRepository persiste usuarios, lotes y análisis."),
     P("Registro e inicio de sesión", "H2X"),
-    code(method_block(services, "register") + "\n\n" + method_block(services, "login")),
+    python_code(method_block(services, "register") + "\n\n" + method_block(services, "login")),
     P("Persistencia del análisis", "H2X"),
-    code(method_block(database, "save")),
-    P("Los fragmentos anteriores se extraen directamente del código fuente. Los saltos dentro de líneas extensas son únicamente visuales para mantener el contenido dentro de los márgenes."),
+    python_code(method_block(database, "save")),
+    P("Los fragmentos anteriores se extraen directamente del código fuente y se formatean para documentación conservando identificadores completos y estructuras sintácticamente válidas."),
 ]
 
 # PAGE 5 - analyzer analyze
 story += [
     P("6. Procesamiento de imágenes - método analyze()", "H1X"),
     P("El núcleo funcional del proyecto está en ImageAnalyzer. El método analyze() coordina apertura de imagen, recorte de región de interés (ROI), cálculo de métricas, puntaje visual, detección de síntomas, clasificación y estimación heurística de confianza."),
-    code(method_block(analyzer, "analyze")),
+    python_code(method_block(analyzer, "analyze")),
     P("Reducción de influencia del fondo", "H2X"),
     P("La función _prepare_sample() recorta márgenes de la fotografía antes de medir colores. Esto disminuye el peso de suelo, ropa, manos y otros elementos periféricos presentes en fotografías tomadas en campo."),
-    code(method_block(analyzer, "_prepare_sample")),
+    python_code(method_block(analyzer, "_prepare_sample")),
     P("<b>Advertencia técnica:</b> la confianza mostrada es un indicador heurístico de separación respecto a los umbrales; no es una probabilidad de diagnóstico agronómico validada."),
     PageBreak()
 ]
@@ -364,7 +383,7 @@ story += [
 story += [
     P("7. Cálculo de métricas visuales", "H1X"),
     P("El prototipo calcula proporciones aproximadas de tejido verde, amarillamiento, zonas marrones y áreas oscuras. Estas métricas se obtienen sobre la ROI y se complementan con brillo y variabilidad."),
-    code(method_block(analyzer, "_calculate_metrics")),
+    python_code(method_block(analyzer, "_calculate_metrics")),
     P("Las reglas son deliberadamente transparentes porque el objetivo académico es demostrar un prototipo funcional reproducible. Una versión productiva requeriría segmentación robusta y un conjunto de datos agronómico etiquetado."),
     PageBreak()
 ]
@@ -374,9 +393,9 @@ story += [
     P("8. Puntaje y clasificación", "H1X"),
     P("El puntaje penaliza especialmente zonas marrones, amarillas y oscuras. La clasificación incorpora reglas adicionales para impedir que una hoja con lesiones marrones relevantes sea presentada como saludable aunque conserve tejido verde."),
     P("Cálculo del puntaje", "H2X"),
-    code(method_block(analyzer, "_calculate_health_score")),
+    python_code(method_block(analyzer, "_calculate_health_score")),
     P("Clasificación", "H2X"),
-    code(method_block(analyzer, "_classify")),
+    python_code(method_block(analyzer, "_classify")),
     P("La prueba automatizada <b>test_green_leaf_with_brown_lesions_is_not_classified_as_healthy</b> valida explícitamente este comportamiento."),
     PageBreak()
 ]
@@ -390,10 +409,10 @@ api_excerpt = "\n\n".join([
 ])
 story += [
     P("9. Servicio de aplicación y API", "H1X"),
-    P("AnalysisService representa el caso de uso. Valida cultivo y archivo, verifica el lote, invoca ImageAnalyzer, guarda el resultado y devuelve el registro persistido. Los fragmentos siguientes corresponden al código fuente real; únicamente se añaden saltos visuales en líneas extensas para evitar recortes."),
-    code(analysis_service_excerpt),
+    P("AnalysisService representa el caso de uso. Valida cultivo y archivo, verifica el lote, invoca ImageAnalyzer, guarda el resultado y devuelve el registro persistido. Los fragmentos siguientes corresponden al código fuente real y se presentan con formato sintáctico legible para evitar recortes sin dividir identificadores."),
+    python_code(analysis_service_excerpt),
     P("Endpoints de análisis e historial", "H2X"),
-    code(api_excerpt),
+    python_code(api_excerpt),
     P("Rutas principales: GET /api/analyses, GET /api/analyses/{analysis_id} y POST /api/analyses. Las rutas de sesión correctas son GET /api/auth/me y POST /api/auth/logout.")
 ]
 
@@ -428,7 +447,7 @@ story += [
         ["Logout", "POST /api/auth/logout", "AuthService"],
     ], [1.35*inch, 2.45*inch, 2.7*inch], font=6.9),
     P("JavaScript de envío, resultado e historial", "H2X"),
-    code(js_excerpt)
+    javascript_code(js_excerpt)
 ]
 
 # PAGE 10 - Login/register screenshot
@@ -516,7 +535,7 @@ story += [
 story += [
     P("16. Manual de instalación y ejecución", "H1X"),
     P("Requisitos: Git y Python 3.12 a 3.14. En Windows PowerShell:"),
-    code("""git clone -b actividad6-agrovision-final https://github.com/YanuardStevinMB/trabajos.git
+    plain_code("""git clone -b actividad6-agrovision-final https://github.com/YanuardStevinMB/trabajos.git
 cd trabajos/Actividad4_AgroVision
 python -m venv .venv
 .\\.venv\\Scripts\\python.exe -m pip install --upgrade pip
@@ -524,10 +543,10 @@ python -m venv .venv
 .\\.venv\\Scripts\\python.exe -m pytest -q
 .\\.venv\\Scripts\\python.exe -m uvicorn app.main:app --reload"""),
     P("Abrir en el navegador:", "H2X"),
-    code("""Aplicación: http://localhost:8000
+    plain_code("""Aplicación: http://localhost:8000
 Swagger:    http://localhost:8000/docs"""),
     P("Ejecución con Docker", "H2X"),
-    code("""docker compose up --build"""),
+    plain_code("""docker compose up --build"""),
     P("El uso de Docker permite reproducir el entorno sin depender de la configuración local. Pillow 13.0.0 se utiliza para compatibilidad con Python 3.14."),
     PageBreak()
 ]
@@ -544,7 +563,7 @@ story += [
         ["Yanuard Stevin Montialegre Bonilla", "Backend POO, API, persistencia, integración y documentación.", "24 h"],
         ["Luis Enrique Lemus Duque", "Pruebas funcionales, revisión de resultados y documentación.", "24 h"],
         ["Total", "Trabajo grupal estimado", "72 h"],
-    ], [1.7*inch, 4.05*inch, 0.75*inch], font=7.2),
+    ], [1.65*inch, 3.80*inch, 1.05*inch], font=8.2),
     P("Control de calidad", "H2X"),
     P("La integración continua valida Python 3.12 y 3.14. Las capturas incluidas en este manual se generan ejecutando la aplicación en GitHub Actions; por tanto, corresponden a la interfaz implementada y no a mockups independientes."),
     PageBreak()
@@ -555,7 +574,7 @@ story += [
     P("18. Conclusiones y verificación de la rúbrica", "H1X"),
     P("AgroVision 3.1 demuestra la programación de un software funcional a partir del prototipo establecido. La solución aplica POO mediante objetos de dominio, servicios, repositorio y analizador, manteniendo la interfaz conectada a endpoints reales."),
     P("La revisión del algoritmo permitió corregir una inconsistencia importante: una hoja con lesiones marrones ya no se presenta como saludable por efecto del tejido verde o del fondo de la fotografía. Además, la interfaz aclara que la confianza es una estimación heurística."),
-    P("La trazabilidad entre pantallas, endpoints y clases demuestra coherencia total entre diseño e implementación. Las 11 pruebas y la integración continua refuerzan la calidad del resultado. Los bloques de código se toman de la rama final y solo incorporan saltos visuales para conservar la legibilidad dentro de los márgenes."),
+    P("La trazabilidad entre pantallas, endpoints y clases demuestra coherencia total entre diseño e implementación. Las 11 pruebas y la integración continua refuerzan la calidad del resultado. Los bloques de código se toman de la rama final y se formatean sin dividir identificadores, conservando la coherencia sintáctica dentro de los márgenes."),
     P("Matriz de autoevaluación", "H2X"),
     table([
         ["Criterio", "Evidencia", "Proyección"],
