@@ -48,7 +48,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="AgroVision API",
-    version="3.0.0",
+    version="3.1.0",
     description="Aplicación orientada a objetos con autenticación, lotes, dashboard, análisis e historial.",
     lifespan=lifespan,
 )
@@ -82,7 +82,7 @@ def home() -> FileResponse:
 
 @app.get("/health")
 def health() -> dict:
-    return {"status": "ok", "service": "agrovision", "version": "3.0.0"}
+    return {"status": "ok", "service": "agrovision", "version": "3.1.0"}
 
 
 @app.post("/api/auth/register")
