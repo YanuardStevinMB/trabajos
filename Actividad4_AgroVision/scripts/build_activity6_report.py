@@ -548,7 +548,7 @@ story += [
     P("16. Conclusiones y verificación de la rúbrica", "H1X"),
     P("AgroVision 3.1 demuestra la programación de un software funcional a partir del prototipo establecido. La solución aplica POO mediante objetos de dominio, servicios, repositorio y analizador, manteniendo la interfaz conectada a endpoints reales."),
     P("La revisión del algoritmo permitió corregir una inconsistencia importante: una hoja con lesiones marrones ya no se presenta como saludable por efecto del tejido verde o del fondo de la fotografía. Además, la interfaz aclara que la confianza es una estimación heurística."),
-    P("La trazabilidad entre pantallas, endpoints y clases demuestra coherencia total entre diseño e implementación. Las 11 pruebas y la integración continua refuerzan la calidad del resultado."),
+    P("La trazabilidad entre pantallas, endpoints y clases demuestra coherencia total entre diseño e implementación. Las 11 pruebas y la integración continua refuerzan la calidad del resultado. Los bloques de código se toman de la rama final y solo incorporan saltos visuales para conservar la legibilidad dentro de los márgenes."),
     P("Matriz de autoevaluación", "H2X"),
     table([
         ["Criterio", "Evidencia", "Proyección"],
@@ -563,22 +563,22 @@ story += [
 # PAGE 18 - References
 story += [
     P("Referencias", "H1X"),
-    P("Báez Pérez, C. I., & Suárez Zarabanda, M. I. (2013). <i>Proceso de desarrollo de software: basado en la articulación de RUP y CMMI priorizando su calidad</i>. Universidad de Boyacá."),
-    P("FastAPI. (2026). <i>FastAPI documentation</i>. https://fastapi.tiangolo.com/"),
-    P("Gual Ortí, J. (2016). <i>Fundamentos del modelado y prototipado virtual en el diseño de productos</i>. Universitat Jaume I. Servei de Comunicació i Publicacions."),
-    P("Márquez Solís, Y. [Universidad Continental - Modalidad a Distancia]. (2019, 14 de marzo). <i>Calidad de software</i> [Video]. YouTube. https://www.youtube.com/watch?v=qbnBw9SUz_U"),
-    P("Omaña, M. (2012). <i>Manufactura esbelta: una contribución para el desarrollo de software con calidad</i>. Red Enlace."),
-    P("Python Software Foundation. (2026). <i>Python 3 documentation</i>. https://docs.python.org/3/"),
-    P("Smartse. (2011). <i>Hemileia vastatrix - coffee leaf rust</i> [Fotografía]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Hemileia_vastatrix_-_coffee_leaf_rust.jpg"),
-    P("Suárez, E. C. (2017). <i>Prototipo, contexto e ingeniería del software</i>. Estudios de Postgrado en Sistemas de Información, 2-20."),
+    P("Báez Pérez, C. I., & Suárez Zarabanda, M. I. (2013). <i>Proceso de desarrollo de software: basado en la articulación de RUP y CMMI priorizando su calidad</i>. Universidad de Boyacá.", "ReferenceX"),
+    P("FastAPI. (2026). <i>FastAPI documentation</i>. https://fastapi.tiangolo.com/", "ReferenceX"),
+    P("Gual Ortí, J. (2016). <i>Fundamentos del modelado y prototipado virtual en el diseño de productos</i>. Universitat Jaume I. Servei de Comunicació i Publicacions.", "ReferenceX"),
+    P("Márquez Solís, Y. [Universidad Continental - Modalidad a Distancia]. (2019, 14 de marzo). <i>Calidad de software</i> [Video]. YouTube. https://www.youtube.com/watch?v=qbnBw9SUz_U", "ReferenceX"),
+    P("Omaña, M. (2012). <i>Manufactura esbelta: una contribución para el desarrollo de software con calidad</i>. Red Enlace.", "ReferenceX"),
+    P("Python Software Foundation. (2026). <i>Python 3 documentation</i>. https://docs.python.org/3/", "ReferenceX"),
+    P("Smartse. (2011). <i>Hemileia vastatrix - coffee leaf rust</i> [Fotografía]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Hemileia_vastatrix_-_coffee_leaf_rust.jpg", "ReferenceX"),
+    P("Suárez, E. C. (2017). <i>Prototipo, contexto e ingeniería del software</i>. Estudios de Postgrado en Sistemas de Información, 2-20.", "ReferenceX"),
     Spacer(1, 14),
-    P("Nota: Las fuentes anteriores se encuentran citadas en el desarrollo. Las referencias web corresponden a documentación técnica oficial o al recurso audiovisual recomendado para la actividad.", "SmallX"),
+    P("Nota: Las fuentes anteriores se encuentran citadas en el desarrollo. Las referencias se presentan con sangría francesa; las tablas y figuras se numeran y titulan de forma consistente. El cuerpo del documento utiliza tipografía sans serif de 12 puntos, interlineado de 1.5 y márgenes de una pulgada.", "SmallX"),
 ]
 
 doc = SimpleDocTemplate(
     str(OUT), pagesize=letter,
-    rightMargin=0.65*inch, leftMargin=0.65*inch,
-    topMargin=0.62*inch, bottomMargin=0.7*inch,
+    rightMargin=1.0*inch, leftMargin=1.0*inch,
+    topMargin=1.0*inch, bottomMargin=0.85*inch,
     title="Actividad 6 - AgroVision 3.1",
     author="Jesús Santiago Castillo Moyano; Yanuard Stevin Montialegre Bonilla; Luis Enrique Lemus Duque",
 )
