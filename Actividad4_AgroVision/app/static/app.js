@@ -70,8 +70,12 @@ async function loadCatalogs(){
   await loadPlots();
 }
 async function loadPlots(){
+  const selectedPlotId=$('plotSelect').value;
   plots=await api('/api/plots');
   $('plotSelect').innerHTML='<option value="">Sin lote específico</option>'+plots.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(cropNames[p.crop]||p.crop)}</option>`).join('');
+  if(selectedPlotId && plots.some(p=>String(p.id)===String(selectedPlotId))){
+    $('plotSelect').value=selectedPlotId;
+  }
   const list=$('plotsList');
   if(!plots.length){list.innerHTML='<p class="empty-copy">Aún no has registrado lotes.</p>';return;}
   list.innerHTML=plots.map(p=>`<div class="plot-item"><div><h3>${esc(p.name)}</h3><p>${esc(cropNames[p.crop]||p.crop)} · ${esc(p.location||'Sin ubicación registrada')}</p></div><div class="plot-kpi"><strong>${p.analysis_count}</strong><span>análisis · prom. ${p.avg_score}</span></div></div>`).join('');
