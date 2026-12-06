@@ -1,5 +1,5 @@
 from pathlib import Path
-from urllib.request import urlretrieve
+from urllib.request import Request, urlopen
 from playwright.sync_api import sync_playwright
 
 BASE = "http://127.0.0.1:8000"
@@ -9,7 +9,12 @@ OUT.mkdir(exist_ok=True)
 
 REAL_LEAF_URL = "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Hemileia_vastatrix_-_coffee_leaf_rust.jpg/960px-Hemileia_vastatrix_-_coffee_leaf_rust.jpg"
 REAL_LEAF = ROOT / "demo_images" / "hoja_cafe_roya_real.jpg"
-urlretrieve(REAL_LEAF_URL, REAL_LEAF)
+request = Request(
+    REAL_LEAF_URL,
+    headers={"User-Agent": "AgroVisionAcademic/3.1 (university prototype)"},
+)
+with urlopen(request, timeout=30) as response:
+    REAL_LEAF.write_bytes(response.read())
 
 def shot(page, name):
     page.screenshot(path=str(OUT / name), full_page=True)
