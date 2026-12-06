@@ -427,15 +427,21 @@ render_result = js_segment(
     "function renderResult(data){",
     "\n$('analysisForm').addEventListener",
 )
-load_history = js_segment(
+load_history_full = js_segment(
     app_js,
     "async function loadHistory(){",
     "\n$('historyCrop').addEventListener",
 )
+history_cut = load_history_full.find("if(!rows.length)")
+load_history = (
+    load_history_full[:history_cut].rstrip() + "\n}"
+    if history_cut >= 0
+    else load_history_full
+)
 js_excerpt = analysis_submit + "\n\n" + render_result + "\n\n" + load_history
 story += [
     P("10. Coherencia entre interfaz y líneas de código", "H1X"),
-    P("El frontend no presenta datos estáticos. El bloque siguiente se extrae directamente de app/static/app.js e incluye el envío de plot_id cuando el usuario selecciona un lote; por tanto, la documentación corresponde a la implementación real de la rama final."),
+    P("El frontend no presenta datos estáticos. Los extractos siguientes provienen de app/static/app.js e incluyen el envío de plot_id, la representación del resultado y la consulta del historial. Se seleccionan las líneas relevantes para mantener la legibilidad sin alterar los identificadores."),
     table([
         ["Pantalla / función", "API", "Implementación POO"],
         ["Registro / login", "POST /api/auth/register - POST /api/auth/login", "AuthService"],
@@ -558,12 +564,12 @@ story += [
     P("La rama contiene código fuente, pruebas, workflows, documentación y el PDF definitivo de esta entrega. De esta forma, el documento revisado y el repositorio corresponden a la misma versión."),
     P("Participación del equipo", "H2X"),
     table([
-        ["Integrante", "Participación principal", "Horas\u00A0estimadas"],
+        ["Integrante", "Participación principal", "Horas estimadas"],
         ["Jesús Santiago Castillo Moyano", "Requisitos, validación funcional y pruebas.", "24 h"],
         ["Yanuard Stevin Montialegre Bonilla", "Backend POO, API, persistencia, integración y documentación.", "24 h"],
         ["Luis Enrique Lemus Duque", "Pruebas funcionales, revisión de resultados y documentación.", "24 h"],
         ["Total", "Trabajo grupal estimado", "72 h"],
-    ], [1.55*inch, 3.70*inch, 1.25*inch], font=8.2),
+    ], [1.45*inch, 3.70*inch, 1.35*inch], font=8.2),
     P("Control de calidad", "H2X"),
     P("La integración continua valida Python 3.12 y 3.14. Las capturas incluidas en este manual se generan ejecutando la aplicación en GitHub Actions; por tanto, corresponden a la interfaz implementada y no a mockups independientes."),
     PageBreak()
