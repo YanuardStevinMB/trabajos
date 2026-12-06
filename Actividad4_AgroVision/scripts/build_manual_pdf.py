@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "docs" / "07_entrega_final_actividad6.md"
-OUTPUT = ROOT / "docs" / "Actividad6_Manual_Tecnico_AgroVision.pdf"
+OUTPUT = ROOT / "docs" / "Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf"
 
 
 def clean_markdown(text: str) -> list[str]:
@@ -92,7 +92,7 @@ def build_pdf(lines: list[str]) -> bytes:
 if __name__ == "__main__":
     lines = [
         "PROYECTO DE SOFTWARE - ACTIVIDAD 6",
-        "AgroVision 2.0 - Manual tecnico",
+        "AgroVision 3.1 - Entrega final y manual tecnico",
         "Corporacion Universitaria Iberoamericana - Ingenieria de Software",
         "",
     ] + clean_markdown(SOURCE.read_text(encoding="utf-8"))
