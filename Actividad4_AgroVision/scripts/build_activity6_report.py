@@ -558,12 +558,12 @@ story += [
     P("La rama contiene código fuente, pruebas, workflows, documentación y el PDF definitivo de esta entrega. De esta forma, el documento revisado y el repositorio corresponden a la misma versión."),
     P("Participación del equipo", "H2X"),
     table([
-        ["Integrante", "Participación principal", "Horas estimadas"],
+        ["Integrante", "Participación principal", "Horas\u00A0estimadas"],
         ["Jesús Santiago Castillo Moyano", "Requisitos, validación funcional y pruebas.", "24 h"],
         ["Yanuard Stevin Montialegre Bonilla", "Backend POO, API, persistencia, integración y documentación.", "24 h"],
         ["Luis Enrique Lemus Duque", "Pruebas funcionales, revisión de resultados y documentación.", "24 h"],
         ["Total", "Trabajo grupal estimado", "72 h"],
-    ], [1.65*inch, 3.80*inch, 1.05*inch], font=8.2),
+    ], [1.55*inch, 3.70*inch, 1.25*inch], font=8.2),
     P("Control de calidad", "H2X"),
     P("La integración continua valida Python 3.12 y 3.14. Las capturas incluidas en este manual se generan ejecutando la aplicación en GitHub Actions; por tanto, corresponden a la interfaz implementada y no a mockups independientes."),
     PageBreak()
