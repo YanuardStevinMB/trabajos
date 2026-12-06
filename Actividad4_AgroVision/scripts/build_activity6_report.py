@@ -183,7 +183,6 @@ def class_diagram():
     return d
 
 def read(path):
-def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
 def method_block(text, method_name):
