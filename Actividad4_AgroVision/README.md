@@ -85,3 +85,12 @@ La versión final ejecuta **11 pruebas automatizadas**, incluyendo una prueba es
 - Luis Enrique Lemus Duque
 
 Corporación Universitaria Iberoamericana - Ingeniería de Software - 2026.
+
+
+## PDF final
+
+La documentación definitiva de la Actividad 6 se publica en:
+
+`docs/Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf`
+
+El documento corresponde a la versión 3.1 y se regenera desde la documentación versionada de la rama final.
