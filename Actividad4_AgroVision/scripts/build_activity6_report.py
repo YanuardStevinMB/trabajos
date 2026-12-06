@@ -299,7 +299,7 @@ story += [
 ]
 
 # PAGE 4 - Architecture/domain
-domain_excerpt = "\n".join(domain.splitlines()[:46])
+domain_excerpt = "\n".join(domain.splitlines()[:36])
 story += [
     P("3. Arquitectura orientada a objetos", "H1X"),
     P("La API se implementa con FastAPI, framework que facilita la construcción y documentación de servicios HTTP (FastAPI, 2026). La estructura final evita que la capa web ejecute reglas de procesamiento o SQL directamente."),
@@ -315,8 +315,7 @@ story += [
         ["FastAPI", "Endpoints HTTP y composición de servicios."],
     ], [1.8*inch, 4.7*inch]),
     P("Fragmento de dominio", "H2X"),
-    code(domain_excerpt[:4200]),
-    PageBreak()
+    code(domain_excerpt[:4200])
 ]
 
 # PAGE 5 - class diagram and data model
@@ -336,7 +335,6 @@ story += [
         ["analyses", "PK id; FK user_id; FK plot_id", "crop, filename, status, label, confidence, health_score, métricas y recommendation"],
     ], [1.05*inch, 2.05*inch, 3.4*inch]),
     P("El repositorio SQLite encapsula la creación de tablas, las relaciones y las consultas. Esto permite que los servicios trabajen con objetos del dominio sin ejecutar SQL directamente."),
-    PageBreak(),
 ]
 
 # PAGE 6 - authentication and persistence
@@ -348,7 +346,6 @@ story += [
     P("Persistencia del análisis", "H2X"),
     code(method_block(database, "save")),
     P("Los fragmentos anteriores se extraen directamente del código fuente. Los saltos dentro de líneas extensas son únicamente visuales para mantener el contenido dentro de los márgenes."),
-    PageBreak(),
 ]
 
 # PAGE 5 - analyzer analyze
@@ -397,8 +394,7 @@ story += [
     code(analysis_service_excerpt),
     P("Endpoints de análisis e historial", "H2X"),
     code(api_excerpt),
-    P("Rutas principales: GET /api/analyses, GET /api/analyses/{analysis_id} y POST /api/analyses. Las rutas de sesión correctas son GET /api/auth/me y POST /api/auth/logout."),
-    PageBreak()
+    P("Rutas principales: GET /api/analyses, GET /api/analyses/{analysis_id} y POST /api/analyses. Las rutas de sesión correctas son GET /api/auth/me y POST /api/auth/logout.")
 ]
 
 # PAGE 9 - frontend traceability
@@ -432,26 +428,29 @@ story += [
         ["Logout", "POST /api/auth/logout", "AuthService"],
     ], [1.35*inch, 2.45*inch, 2.7*inch], font=6.9),
     P("JavaScript de envío, resultado e historial", "H2X"),
-    code(js_excerpt),
-    PageBreak()
+    code(js_excerpt)
 ]
 
 # PAGE 10 - Login/register screenshot
 story += [
-    P("9. Evidencias funcionales - autenticación", "H1X"),
+    P("11. Evidencias funcionales - autenticación", "H1X"),
     P("Las pantallas de ingreso y registro demuestran que el sistema administra cuentas y sesiones persistidas. Las contraseñas se derivan mediante PBKDF2-HMAC-SHA256 con salt."),
-    P("Figura 2", "FigureNum"),
-    P("Pantalla de inicio de sesión de AgroVision 3.1", "FigureTitle"),
-    img("01_login.png", width=5.45*inch, height=3.98*inch),
-    P("Figura 3", "FigureNum"),
-    P("Registro de usuario", "FigureTitle"),
-    img("02_registro.png", width=3.95*inch, height=2.88*inch),
+    KeepTogether([
+        P("Figura 2", "FigureNum"),
+        P("Pantalla de inicio de sesión de AgroVision 3.1", "FigureTitle"),
+        img("01_login.png", width=5.45*inch, height=3.98*inch),
+    ]),
+    KeepTogether([
+        P("Figura 3", "FigureNum"),
+        P("Registro de usuario", "FigureTitle"),
+        img("02_registro.png", width=3.95*inch, height=2.88*inch),
+    ]),
     PageBreak()
 ]
 
 # PAGE 11 - Dashboard
 story += [
-    P("10. Evidencia funcional - dashboard", "H1X"),
+    P("12. Evidencia funcional - dashboard", "H1X"),
     P("El dashboard consolida total de análisis, porcentajes por estado, puntaje promedio, distribución por cultivo y actividad reciente. Los valores se calculan desde SQLite a través de GET /api/stats."),
     P("Figura 4", "FigureNum"),
     P("Dashboard con porcentajes e indicadores calculados desde la persistencia", "FigureTitle"),
@@ -462,7 +461,7 @@ story += [
 
 # PAGE 12 - Analysis screenshot affected
 story += [
-    P("11. Evidencia funcional - nuevo análisis", "H1X"),
+    P("13. Evidencia funcional - nuevo análisis", "H1X"),
     P("Para evitar la inconsistencia detectada en la versión anterior, la evidencia usa una imagen con zonas marrones y el resultado se obtiene realmente del analizador actualizado. La captura no representa un diagnóstico, sino una salida heurística coherente con los patrones visibles."),
     P("Figura 5", "FigureNum"),
     P("Nuevo análisis con una fotografía real de una hoja de café afectada por roya", "FigureTitle"),
@@ -474,7 +473,7 @@ story += [
 
 # PAGE 13 - History + plots
 story += [
-    P("12. Evidencias funcionales - historial y cultivos", "H1X"),
+    P("14. Evidencias funcionales - historial y cultivos", "H1X"),
     P("El historial permite filtrar por cultivo y estado. El registro de lotes agrega contexto a cada análisis y relaciona ubicación, cultivo y métricas acumuladas."),
     P("Figura 6", "FigureNum"),
     P("Historial de análisis con filtros", "FigureTitle"),
@@ -487,10 +486,12 @@ story += [
 
 # PAGE 14 - Profile/tests
 story += [
-    P("13. Perfil y validación automatizada", "H1X"),
-    P("Figura 8", "FigureNum"),
-    P("Perfil del usuario y cierre de sesión", "FigureTitle"),
-    img("07_perfil.png", width=5.8*inch, height=4.23*inch),
+    P("15. Perfil y validación automatizada", "H1X"),
+    KeepTogether([
+        P("Figura 8", "FigureNum"),
+        P("Perfil del usuario y cierre de sesión", "FigureTitle"),
+        img("07_perfil.png", width=5.8*inch, height=4.23*inch),
+    ]),
     P("Pruebas automatizadas", "H2X"),
     table([
         ["Área", "Validaciones"],
@@ -506,7 +507,7 @@ story += [
 
 # PAGE 15 - Installation
 story += [
-    P("14. Manual de instalación y ejecución", "H1X"),
+    P("16. Manual de instalación y ejecución", "H1X"),
     P("Requisitos: Git y Python 3.12 a 3.14. En Windows PowerShell:"),
     code("""git clone -b actividad6-agrovision-final https://github.com/YanuardStevinMB/trabajos.git
 cd trabajos/Actividad4_AgroVision
@@ -526,7 +527,7 @@ Swagger:    http://localhost:8000/docs"""),
 
 # PAGE 16 - Repository/team
 story += [
-    P("15. Repositorio, participación y tiempo de dedicación", "H1X"),
+    P("17. Repositorio, participación y tiempo de dedicación", "H1X"),
     P("<b>Repositorio:</b> YanuardStevinMB/trabajos<br/><b>Rama:</b> actividad6-agrovision-final<br/><b>Carpeta:</b> Actividad4_AgroVision"),
     P("La rama contiene código fuente, pruebas, workflows, documentación y el PDF definitivo de esta entrega. De esta forma, el documento revisado y el repositorio corresponden a la misma versión."),
     P("Participación del equipo", "H2X"),
@@ -544,7 +545,7 @@ story += [
 
 # PAGE 17 - Conclusions/rubric
 story += [
-    P("16. Conclusiones y verificación de la rúbrica", "H1X"),
+    P("18. Conclusiones y verificación de la rúbrica", "H1X"),
     P("AgroVision 3.1 demuestra la programación de un software funcional a partir del prototipo establecido. La solución aplica POO mediante objetos de dominio, servicios, repositorio y analizador, manteniendo la interfaz conectada a endpoints reales."),
     P("La revisión del algoritmo permitió corregir una inconsistencia importante: una hoja con lesiones marrones ya no se presenta como saludable por efecto del tejido verde o del fondo de la fotografía. Además, la interfaz aclara que la confianza es una estimación heurística."),
     P("La trazabilidad entre pantallas, endpoints y clases demuestra coherencia total entre diseño e implementación. Las 11 pruebas y la integración continua refuerzan la calidad del resultado. Los bloques de código se toman de la rama final y solo incorporan saltos visuales para conservar la legibilidad dentro de los márgenes."),
