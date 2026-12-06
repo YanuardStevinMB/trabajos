@@ -39,6 +39,14 @@ styles.add(ParagraphStyle(name="SmallX", parent=styles["BodyText"], fontSize=8, 
                           textColor=MUTED, spaceAfter=4))
 styles.add(ParagraphStyle(name="CaptionX", parent=styles["BodyText"], fontSize=7.7, leading=9.5,
                           textColor=MUTED, alignment=TA_CENTER, spaceBefore=4, spaceAfter=6))
+styles.add(ParagraphStyle(name="TableNum", parent=styles["BodyText"], fontName="Helvetica-Bold",
+                          fontSize=9.3, leading=11, textColor=DARK, spaceBefore=5, spaceAfter=1))
+styles.add(ParagraphStyle(name="TableTitle", parent=styles["BodyText"], fontName="Helvetica-Oblique",
+                          fontSize=9.3, leading=11, textColor=DARK, spaceAfter=5))
+styles.add(ParagraphStyle(name="FigureNum", parent=styles["BodyText"], fontName="Helvetica-Bold",
+                          fontSize=9.3, leading=11, textColor=DARK, spaceBefore=5, spaceAfter=1))
+styles.add(ParagraphStyle(name="FigureTitle", parent=styles["BodyText"], fontName="Helvetica-Oblique",
+                          fontSize=9.3, leading=11, textColor=DARK, spaceAfter=5))
 styles.add(ParagraphStyle(name="CodeX", fontName="Courier", fontSize=6.4, leading=7.7,
                           leftIndent=5, rightIndent=5, borderColor=LINE, borderWidth=0.5,
                           borderPadding=6, backColor=colors.HexColor("#F7F9F7"), spaceAfter=7))
@@ -69,8 +77,21 @@ def img(name, width=6.9*inch, height=None):
     im.drawHeight = height
     return im
 
+TABLE_TITLES = [
+    "Trazabilidad entre las actividades del proyecto",
+    "Cumplimiento de los cuatro ítems obligatorios",
+    "Principios de programación orientada a objetos aplicados",
+    "Componentes y responsabilidades de la arquitectura",
+    "Trazabilidad entre interfaz, API e implementación POO",
+    "Pruebas automatizadas de la versión final",
+    "Participación del equipo y tiempo estimado",
+    "Matriz de autoevaluación según la rúbrica",
+]
+_table_index = 0
+
 def table(data, widths, header=True, font=7.5):
-    t = Table(data, colWidths=widths, repeatRows=1 if header else 0)
+    global _table_index
+    t = Table(data, colWidths=widths, repeatRows=1 if header else 0, splitByRow=1)
     commands = [
         ("GRID", (0,0), (-1,-1), 0.4, LINE),
         ("VALIGN", (0,0), (-1,-1), "TOP"),
@@ -89,7 +110,13 @@ def table(data, widths, header=True, font=7.5):
             ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"),
         ]
     t.setStyle(TableStyle(commands))
-    return t
+    _table_index += 1
+    title = TABLE_TITLES[_table_index - 1] if _table_index <= len(TABLE_TITLES) else ""
+    return KeepTogether([
+        P(f"Tabla {_table_index}", "TableNum"),
+        P(title, "TableTitle"),
+        t,
+    ])
 
 def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
@@ -265,10 +292,13 @@ story += [
 ]
 
 # PAGE 9 - frontend traceability
-js_excerpt = function_block(app_js, "renderResult") + "\n\n" + function_block(app_js, "loadHistory")
+analysis_submit_start = app_js.find("$('analysisForm').addEventListener")
+analysis_submit_end = app_js.find("\n});", analysis_submit_start)
+analysis_submit = app_js[analysis_submit_start:analysis_submit_end + 4] if analysis_submit_start >= 0 and analysis_submit_end >= 0 else "// analysisForm no encontrado"
+js_excerpt = analysis_submit + "\n\n" + function_block(app_js, "renderResult") + "\n\n" + function_block(app_js, "loadHistory")
 story += [
     P("8. Coherencia entre interfaz y líneas de código", "H1X"),
-    P("El frontend no presenta datos estáticos. Cada pantalla consulta endpoints y muestra la respuesta real del backend."),
+    P("El frontend no presenta datos estáticos. El bloque siguiente se extrae directamente de app/static/app.js e incluye el envío de plot_id cuando el usuario selecciona un lote; por tanto, la documentación corresponde a la implementación real de la rama final."),
     table([
         ["Pantalla / función", "API", "Implementación POO"],
         ["Registro / login", "POST /api/auth/register - POST /api/auth/login", "AuthService"],
@@ -288,10 +318,12 @@ story += [
 story += [
     P("9. Evidencias funcionales - autenticación", "H1X"),
     P("Las pantallas de ingreso y registro demuestran que el sistema administra cuentas y sesiones persistidas. Las contraseñas se derivan mediante PBKDF2-HMAC-SHA256 con salt."),
+    P("Figura 1", "FigureNum"),
+    P("Pantalla de inicio de sesión de AgroVision 3.1", "FigureTitle"),
     img("01_login.png", width=5.45*inch, height=3.98*inch),
-    P("Figura 1. Pantalla de inicio de sesión de AgroVision 3.1.", "CaptionX"),
+    P("Figura 2", "FigureNum"),
+    P("Registro de usuario", "FigureTitle"),
     img("02_registro.png", width=3.95*inch, height=2.88*inch),
-    P("Figura 2. Registro de usuario.", "CaptionX"),
     PageBreak()
 ]
 
@@ -299,8 +331,9 @@ story += [
 story += [
     P("10. Evidencia funcional - dashboard", "H1X"),
     P("El dashboard consolida total de análisis, porcentajes por estado, puntaje promedio, distribución por cultivo y actividad reciente. Los valores se calculan desde SQLite a través de GET /api/stats."),
+    P("Figura 3", "FigureNum"),
+    P("Dashboard con porcentajes e indicadores calculados desde la persistencia", "FigureTitle"),
     img("03_dashboard.png", width=6.75*inch, height=4.92*inch),
-    P("Figura 3. Dashboard con porcentajes e indicadores calculados desde la persistencia.", "CaptionX"),
     P("Los porcentajes no se encuentran escritos en el HTML; se generan a partir del historial del usuario."),
     PageBreak()
 ]
@@ -309,8 +342,10 @@ story += [
 story += [
     P("11. Evidencia funcional - nuevo análisis", "H1X"),
     P("Para evitar la inconsistencia detectada en la versión anterior, la evidencia usa una imagen con zonas marrones y el resultado se obtiene realmente del analizador actualizado. La captura no representa un diagnóstico, sino una salida heurística coherente con los patrones visibles."),
+    P("Figura 4", "FigureNum"),
+    P("Nuevo análisis con una fotografía real de una hoja de café afectada por roya", "FigureTitle"),
     img("04_analisis_resultado.png", width=6.8*inch, height=4.96*inch),
-    P("Figura 4. Nuevo análisis con imagen afectada y resultado heurístico que requiere atención.", "CaptionX"),
+    P("<i>Nota.</i> Fotografía de hoja de café con roya tomada de Smartse (2011), Wikimedia Commons, licencia CC BY-SA 3.0. El resultado mostrado es heurístico y no constituye diagnóstico agronómico.", "SmallX"),
     P("La interfaz identifica la confianza como <b>heurística</b>. Ante lesiones visibles, la lógica fuerza estado de observación o posible afectación según los umbrales configurados."),
     PageBreak()
 ]
@@ -319,18 +354,21 @@ story += [
 story += [
     P("12. Evidencias funcionales - historial y cultivos", "H1X"),
     P("El historial permite filtrar por cultivo y estado. El registro de lotes agrega contexto a cada análisis y relaciona ubicación, cultivo y métricas acumuladas."),
+    P("Figura 5", "FigureNum"),
+    P("Historial de análisis con filtros", "FigureTitle"),
     img("05_historial.png", width=5.35*inch, height=3.9*inch),
-    P("Figura 5. Historial de análisis con filtros.", "CaptionX"),
+    P("Figura 6", "FigureNum"),
+    P("Registro y consulta de lotes y cultivos", "FigureTitle"),
     img("06_cultivos.png", width=4.05*inch, height=2.95*inch),
-    P("Figura 6. Registro y consulta de lotes/cultivos.", "CaptionX"),
     PageBreak()
 ]
 
 # PAGE 14 - Profile/tests
 story += [
     P("13. Perfil y validación automatizada", "H1X"),
+    P("Figura 7", "FigureNum"),
+    P("Perfil del usuario y cierre de sesión", "FigureTitle"),
     img("07_perfil.png", width=5.8*inch, height=4.23*inch),
-    P("Figura 7. Perfil del usuario y cierre de sesión.", "CaptionX"),
     P("Pruebas automatizadas", "H2X"),
     table([
         ["Área", "Validaciones"],
@@ -408,6 +446,7 @@ story += [
     P("Márquez Solís, Y. [Universidad Continental - Modalidad a Distancia]. (2019, 14 de marzo). <i>Calidad de software</i> [Video]. YouTube. https://www.youtube.com/watch?v=qbnBw9SUz_U"),
     P("Omaña, M. (2012). <i>Manufactura esbelta: una contribución para el desarrollo de software con calidad</i>. Red Enlace."),
     P("Python Software Foundation. (2026). <i>Python 3 documentation</i>. https://docs.python.org/3/"),
+    P("Smartse. (2011). <i>Hemileia vastatrix - coffee leaf rust</i> [Fotografía]. Wikimedia Commons. https://commons.wikimedia.org/wiki/File:Hemileia_vastatrix_-_coffee_leaf_rust.jpg"),
     P("Suárez, E. C. (2017). <i>Prototipo, contexto e ingeniería del software</i>. Estudios de Postgrado en Sistemas de Información, 2-20."),
     Spacer(1, 14),
     P("Nota: Las fuentes anteriores se encuentran citadas en el desarrollo. Las referencias web corresponden a documentación técnica oficial o al recurso audiovisual recomendado para la actividad.", "SmallX"),
