@@ -452,9 +452,11 @@ story += [
 story += [
     P("12. Evidencia funcional - dashboard", "H1X"),
     P("El dashboard consolida total de análisis, porcentajes por estado, puntaje promedio, distribución por cultivo y actividad reciente. Los valores se calculan desde SQLite a través de GET /api/stats."),
-    P("Figura 4", "FigureNum"),
-    P("Dashboard con porcentajes e indicadores calculados desde la persistencia", "FigureTitle"),
-    img("03_dashboard.png", width=6.75*inch, height=4.92*inch),
+    KeepTogether([
+        P("Figura 4", "FigureNum"),
+        P("Dashboard con porcentajes e indicadores calculados desde la persistencia", "FigureTitle"),
+        img("03_dashboard.png", width=6.45*inch, height=4.70*inch),
+    ]),
     P("Los porcentajes no se encuentran escritos en el HTML; se generan a partir del historial del usuario."),
     PageBreak()
 ]
@@ -463,10 +465,12 @@ story += [
 story += [
     P("13. Evidencia funcional - nuevo análisis", "H1X"),
     P("Para evitar la inconsistencia detectada en la versión anterior, la evidencia usa una imagen con zonas marrones y el resultado se obtiene realmente del analizador actualizado. La captura no representa un diagnóstico, sino una salida heurística coherente con los patrones visibles."),
-    P("Figura 5", "FigureNum"),
-    P("Nuevo análisis con una fotografía real de una hoja de café afectada por roya", "FigureTitle"),
-    img("04_analisis_resultado.png", width=6.8*inch, height=4.96*inch),
-    P("<i>Nota.</i> Fotografía de hoja de café con roya tomada de Smartse (2011), Wikimedia Commons, licencia CC BY-SA 3.0. El resultado mostrado es heurístico y no constituye diagnóstico agronómico.", "SmallX"),
+    KeepTogether([
+        P("Figura 5", "FigureNum"),
+        P("Nuevo análisis con una fotografía real de una hoja de café afectada por roya", "FigureTitle"),
+        img("04_analisis_resultado.png", width=6.45*inch, height=4.70*inch),
+        P("<i>Nota.</i> Fotografía de hoja de café con roya tomada de Smartse (2011), Wikimedia Commons, licencia CC BY-SA 3.0. El resultado mostrado es heurístico y no constituye diagnóstico agronómico.", "SmallX"),
+    ]),
     P("La interfaz identifica la confianza como <b>heurística</b>. Ante lesiones visibles, la lógica fuerza estado de observación o posible afectación según los umbrales configurados."),
     PageBreak()
 ]
@@ -475,13 +479,16 @@ story += [
 story += [
     P("14. Evidencias funcionales - historial y cultivos", "H1X"),
     P("El historial permite filtrar por cultivo y estado. El registro de lotes agrega contexto a cada análisis y relaciona ubicación, cultivo y métricas acumuladas."),
-    P("Figura 6", "FigureNum"),
-    P("Historial de análisis con filtros", "FigureTitle"),
-    img("05_historial.png", width=5.35*inch, height=3.9*inch),
-    P("Figura 7", "FigureNum"),
-    P("Registro y consulta de lotes y cultivos", "FigureTitle"),
-    img("06_cultivos.png", width=4.05*inch, height=2.95*inch),
-    PageBreak()
+    KeepTogether([
+        P("Figura 6", "FigureNum"),
+        P("Historial de análisis con filtros", "FigureTitle"),
+        img("05_historial.png", width=5.35*inch, height=3.9*inch),
+    ]),
+    KeepTogether([
+        P("Figura 7", "FigureNum"),
+        P("Registro y consulta de lotes y cultivos", "FigureTitle"),
+        img("06_cultivos.png", width=4.05*inch, height=2.95*inch),
+    ])
 ]
 
 # PAGE 14 - Profile/tests
