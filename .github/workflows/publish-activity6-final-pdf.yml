@@ -75,7 +75,7 @@ jobs:
           text = "\n".join(page.extract_text() or "" for page in reader.pages)
           print("Pages:", n)
           assert 18 <= n <= 32, f"Número de páginas inesperado: {n}"
-          for broken in ("symp\ntoms", "input.\nfiles", "textCon\ntent", "Horas\nestimadas"):
+          for broken in ("symp\ntoms", "input.\nfiles", "textCon\ntent", "Horas\nestimadas", "Horasestimadas"):
               assert broken not in text, f"Texto dividido detectado: {broken!r}"
           PY
 
