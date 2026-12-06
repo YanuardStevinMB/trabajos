@@ -123,6 +123,7 @@ TABLE_TITLES = [
     "Cumplimiento de los cuatro ítems obligatorios",
     "Principios de programación orientada a objetos aplicados",
     "Componentes y responsabilidades de la arquitectura",
+    "Modelo de datos de AgroVision",
     "Trazabilidad entre interfaz, API e implementación POO",
     "Pruebas automatizadas de la versión final",
     "Participación del equipo y tiempo estimado",
@@ -267,7 +268,7 @@ story += [
         ["Actividad 2", "Problema, alcance, objetivos, EDT, riesgos y presupuesto", "Define la necesidad y el alcance del software."],
         ["Actividad 4", "Prototipo funcional", "Materializa el flujo de carga, análisis e historial."],
         ["Actividad 6", "Implementación final POO y manual técnico", "Formaliza arquitectura, clases, API, pruebas y documentación."],
-    ], [1.05*inch, 2.5*inch, 3.35*inch]),
+    ], [0.85*inch, 2.15*inch, 3.5*inch]),
     Spacer(1, 8),
     P("El prototipado se utiliza como mecanismo de validación y refinamiento progresivo de la solución (Gual Ortí, 2016; Suárez, 2017)."),
     PageBreak()
@@ -282,7 +283,7 @@ story += [
         ["2. Lenguaje orientado a objetos", "Python 3.12/3.14 con clases, dataclasses, enums, servicios y repositorio.", "Cumple"],
         ["3. Implementar en código el prototipo de Actividad 4", "Las seis vistas consumen endpoints reales; los análisis se procesan y persisten.", "Cumple"],
         ["4. Subir código y documentos al repositorio", "Rama actividad6-agrovision-final con código, pruebas, documentación y este mismo PDF.", "Cumple"],
-    ], [2.05*inch, 4.25*inch, 0.7*inch], font=7.2),
+    ], [1.75*inch, 4.05*inch, 0.7*inch], font=7.2),
     Spacer(1, 12),
     P("Lenguaje seleccionado: Python", "H2X"),
     P("Python se seleccionó por su soporte para POO, tipado, manejo de imágenes y desarrollo de APIs. La implementación utiliza enumeraciones, objetos de dominio, encapsulamiento, composición e inyección de dependencias. La documentación oficial de Python sirve como referencia técnica del lenguaje (Python Software Foundation, 2026)."),
@@ -294,7 +295,7 @@ story += [
         ["Composición", "AnalysisService recibe ImageAnalyzer y SQLiteAnalysisRepository."],
         ["Modelado de dominio", "Crop, AnalysisStatus, AnalysisResult, User y Plot representan conceptos del sistema."],
         ["Pruebas", "La suite automatizada valida análisis, autenticación, lotes, historial, filtros y aislamiento por usuario."],
-    ], [2*inch, 5*inch]),
+    ], [1.7*inch, 4.8*inch]),
     PageBreak()
 ]
 
@@ -313,15 +314,47 @@ story += [
         ["AnalysisService", "Caso de uso de análisis e historial."],
         ["SQLiteAnalysisRepository", "Persistencia de usuarios, sesiones, lotes y análisis."],
         ["FastAPI", "Endpoints HTTP y composición de servicios."],
-    ], [2.1*inch, 4.9*inch]),
+    ], [1.8*inch, 4.7*inch]),
     P("Fragmento de dominio", "H2X"),
     code(domain_excerpt[:4200]),
     PageBreak()
 ]
 
+# PAGE 5 - class diagram and data model
+story += [
+    P("4. Diagrama de clases y modelo de datos", "H1X"),
+    P("La Figura 1 resume las principales dependencias entre la capa HTTP, los servicios de aplicación, el repositorio y el analizador. La composición mantiene las reglas de negocio fuera de los endpoints y facilita las pruebas unitarias."),
+    P("Figura 1", "FigureNum"),
+    P("Diagrama simplificado de clases y dependencias de AgroVision", "FigureTitle"),
+    class_diagram(),
+    P("<i>Nota.</i> Elaboración propia a partir de la implementación de la rama actividad6-agrovision-final.", "SmallX"),
+    P("Modelo de datos", "H2X"),
+    table([
+        ["Tabla", "Clave / relación", "Campos principales"],
+        ["users", "PK id", "name, email, password_hash, salt, created_at"],
+        ["sessions", "PK token; FK user_id -> users.id", "expires_at, created_at"],
+        ["plots", "PK id; FK user_id -> users.id", "name, crop, location, created_at"],
+        ["analyses", "PK id; FK user_id; FK plot_id", "crop, filename, status, label, confidence, health_score, métricas y recommendation"],
+    ], [1.05*inch, 2.05*inch, 3.4*inch]),
+    P("El repositorio SQLite encapsula la creación de tablas, las relaciones y las consultas. Esto permite que los servicios trabajen con objetos del dominio sin ejecutar SQL directamente."),
+    PageBreak(),
+]
+
+# PAGE 6 - authentication and persistence
+story += [
+    P("5. Autenticación y persistencia", "H1X"),
+    P("La versión final recupera la evidencia técnica de autenticación y persistencia que estaba presente en versiones anteriores del manual. AuthService valida credenciales, deriva contraseñas y crea sesiones; SQLiteAnalysisRepository persiste usuarios, lotes y análisis."),
+    P("Registro e inicio de sesión", "H2X"),
+    code(method_block(services, "register") + "\n\n" + method_block(services, "login")),
+    P("Persistencia del análisis", "H2X"),
+    code(method_block(database, "save")),
+    P("Los fragmentos anteriores se extraen directamente del código fuente. Los saltos dentro de líneas extensas son únicamente visuales para mantener el contenido dentro de los márgenes."),
+    PageBreak(),
+]
+
 # PAGE 5 - analyzer analyze
 story += [
-    P("4. Procesamiento de imágenes - método analyze()", "H1X"),
+    P("6. Procesamiento de imágenes - método analyze()", "H1X"),
     P("El núcleo funcional del proyecto está en ImageAnalyzer. El método analyze() coordina apertura de imagen, recorte de región de interés (ROI), cálculo de métricas, puntaje visual, detección de síntomas, clasificación y estimación heurística de confianza."),
     code(method_block(analyzer, "analyze")),
     P("Reducción de influencia del fondo", "H2X"),
@@ -333,7 +366,7 @@ story += [
 
 # PAGE 6 - metrics
 story += [
-    P("5. Cálculo de métricas visuales", "H1X"),
+    P("7. Cálculo de métricas visuales", "H1X"),
     P("El prototipo calcula proporciones aproximadas de tejido verde, amarillamiento, zonas marrones y áreas oscuras. Estas métricas se obtienen sobre la ROI y se complementan con brillo y variabilidad."),
     code(method_block(analyzer, "_calculate_metrics")),
     P("Las reglas son deliberadamente transparentes porque el objetivo académico es demostrar un prototipo funcional reproducible. Una versión productiva requeriría segmentación robusta y un conjunto de datos agronómico etiquetado."),
@@ -342,7 +375,7 @@ story += [
 
 # PAGE 7 - score/classification
 story += [
-    P("6. Puntaje y clasificación", "H1X"),
+    P("8. Puntaje y clasificación", "H1X"),
     P("El puntaje penaliza especialmente zonas marrones, amarillas y oscuras. La clasificación incorpora reglas adicionales para impedir que una hoja con lesiones marrones relevantes sea presentada como saludable aunque conserve tejido verde."),
     P("Cálculo del puntaje", "H2X"),
     code(method_block(analyzer, "_calculate_health_score")),
@@ -354,15 +387,14 @@ story += [
 
 # PAGE 8 - service/API
 analysis_service_excerpt = method_block(services, "create_analysis")
-main_lines = main_py.splitlines()
-api_excerpt = "\n".join([line for line in main_lines if (
-    "/api/analyses" in line or "def analyses" in line or "def analysis_detail" in line or
-    "async def create_analysis" in line or "return analysis_service" in line or
-    "plot_id" in line or "raw =" in line
-)])
+api_excerpt = "\n\n".join([
+    decorated_block(main_py, '@app.get("/api/analyses")'),
+    decorated_block(main_py, '@app.get("/api/analyses/{analysis_id}")'),
+    decorated_block(main_py, '@app.post("/api/analyses", status_code=201)'),
+])
 story += [
-    P("7. Servicio de aplicación y API", "H1X"),
-    P("AnalysisService representa el caso de uso. Valida cultivo y archivo, verifica el lote, invoca ImageAnalyzer, guarda el resultado y devuelve el registro persistido."),
+    P("9. Servicio de aplicación y API", "H1X"),
+    P("AnalysisService representa el caso de uso. Valida cultivo y archivo, verifica el lote, invoca ImageAnalyzer, guarda el resultado y devuelve el registro persistido. Los fragmentos siguientes corresponden al código fuente real; únicamente se añaden saltos visuales en líneas extensas para evitar recortes."),
     code(analysis_service_excerpt),
     P("Endpoints de análisis e historial", "H2X"),
     code(api_excerpt),
@@ -371,12 +403,24 @@ story += [
 ]
 
 # PAGE 9 - frontend traceability
-analysis_submit_start = app_js.find("$('analysisForm').addEventListener")
-analysis_submit_end = app_js.find("\n});", analysis_submit_start)
-analysis_submit = app_js[analysis_submit_start:analysis_submit_end + 4] if analysis_submit_start >= 0 and analysis_submit_end >= 0 else "// analysisForm no encontrado"
-js_excerpt = analysis_submit + "\n\n" + function_block(app_js, "renderResult") + "\n\n" + function_block(app_js, "loadHistory")
+analysis_submit = js_segment(
+    app_js,
+    "$('analysisForm').addEventListener('submit'",
+    "\n\n(async function boot",
+)
+render_result = js_segment(
+    app_js,
+    "function renderResult(data){",
+    "\n$('analysisForm').addEventListener",
+)
+load_history = js_segment(
+    app_js,
+    "async function loadHistory(){",
+    "\n$('historyCrop').addEventListener",
+)
+js_excerpt = analysis_submit + "\n\n" + render_result + "\n\n" + load_history
 story += [
-    P("8. Coherencia entre interfaz y líneas de código", "H1X"),
+    P("10. Coherencia entre interfaz y líneas de código", "H1X"),
     P("El frontend no presenta datos estáticos. El bloque siguiente se extrae directamente de app/static/app.js e incluye el envío de plot_id cuando el usuario selecciona un lote; por tanto, la documentación corresponde a la implementación real de la rama final."),
     table([
         ["Pantalla / función", "API", "Implementación POO"],
@@ -387,9 +431,9 @@ story += [
         ["Historial", "GET /api/analyses", "AnalysisService -> Repository"],
         ["Perfil", "GET /api/auth/me", "AuthService"],
         ["Logout", "POST /api/auth/logout", "AuthService"],
-    ], [1.55*inch, 2.7*inch, 2.75*inch], font=6.9),
-    P("JavaScript de resultado e historial", "H2X"),
-    code(js_excerpt[:4700]),
+    ], [1.35*inch, 2.45*inch, 2.7*inch], font=6.9),
+    P("JavaScript de envío, resultado e historial", "H2X"),
+    code(js_excerpt),
     PageBreak()
 ]
 
@@ -397,10 +441,10 @@ story += [
 story += [
     P("9. Evidencias funcionales - autenticación", "H1X"),
     P("Las pantallas de ingreso y registro demuestran que el sistema administra cuentas y sesiones persistidas. Las contraseñas se derivan mediante PBKDF2-HMAC-SHA256 con salt."),
-    P("Figura 1", "FigureNum"),
+    P("Figura 2", "FigureNum"),
     P("Pantalla de inicio de sesión de AgroVision 3.1", "FigureTitle"),
     img("01_login.png", width=5.45*inch, height=3.98*inch),
-    P("Figura 2", "FigureNum"),
+    P("Figura 3", "FigureNum"),
     P("Registro de usuario", "FigureTitle"),
     img("02_registro.png", width=3.95*inch, height=2.88*inch),
     PageBreak()
@@ -410,7 +454,7 @@ story += [
 story += [
     P("10. Evidencia funcional - dashboard", "H1X"),
     P("El dashboard consolida total de análisis, porcentajes por estado, puntaje promedio, distribución por cultivo y actividad reciente. Los valores se calculan desde SQLite a través de GET /api/stats."),
-    P("Figura 3", "FigureNum"),
+    P("Figura 4", "FigureNum"),
     P("Dashboard con porcentajes e indicadores calculados desde la persistencia", "FigureTitle"),
     img("03_dashboard.png", width=6.75*inch, height=4.92*inch),
     P("Los porcentajes no se encuentran escritos en el HTML; se generan a partir del historial del usuario."),
@@ -421,7 +465,7 @@ story += [
 story += [
     P("11. Evidencia funcional - nuevo análisis", "H1X"),
     P("Para evitar la inconsistencia detectada en la versión anterior, la evidencia usa una imagen con zonas marrones y el resultado se obtiene realmente del analizador actualizado. La captura no representa un diagnóstico, sino una salida heurística coherente con los patrones visibles."),
-    P("Figura 4", "FigureNum"),
+    P("Figura 5", "FigureNum"),
     P("Nuevo análisis con una fotografía real de una hoja de café afectada por roya", "FigureTitle"),
     img("04_analisis_resultado.png", width=6.8*inch, height=4.96*inch),
     P("<i>Nota.</i> Fotografía de hoja de café con roya tomada de Smartse (2011), Wikimedia Commons, licencia CC BY-SA 3.0. El resultado mostrado es heurístico y no constituye diagnóstico agronómico.", "SmallX"),
@@ -433,10 +477,10 @@ story += [
 story += [
     P("12. Evidencias funcionales - historial y cultivos", "H1X"),
     P("El historial permite filtrar por cultivo y estado. El registro de lotes agrega contexto a cada análisis y relaciona ubicación, cultivo y métricas acumuladas."),
-    P("Figura 5", "FigureNum"),
+    P("Figura 6", "FigureNum"),
     P("Historial de análisis con filtros", "FigureTitle"),
     img("05_historial.png", width=5.35*inch, height=3.9*inch),
-    P("Figura 6", "FigureNum"),
+    P("Figura 7", "FigureNum"),
     P("Registro y consulta de lotes y cultivos", "FigureTitle"),
     img("06_cultivos.png", width=4.05*inch, height=2.95*inch),
     PageBreak()
@@ -445,7 +489,7 @@ story += [
 # PAGE 14 - Profile/tests
 story += [
     P("13. Perfil y validación automatizada", "H1X"),
-    P("Figura 7", "FigureNum"),
+    P("Figura 8", "FigureNum"),
     P("Perfil del usuario y cierre de sesión", "FigureTitle"),
     img("07_perfil.png", width=5.8*inch, height=4.23*inch),
     P("Pruebas automatizadas", "H2X"),
@@ -456,7 +500,7 @@ story += [
         ["Lotes / dashboard", "Creación, asociación, porcentajes y promedio."],
         ["Historial", "Persistencia, filtros y aislamiento entre usuarios."],
         ["CI", "11 pruebas ejecutadas en Python 3.12 y Python 3.14."],
-    ], [1.55*inch, 5.45*inch]),
+    ], [1.4*inch, 5.1*inch]),
     P("GitHub Actions ejecuta la suite en cada cambio de la rama final. Esta evidencia apoya las buenas prácticas de calidad de software (Márquez Solís, 2019)."),
     PageBreak()
 ]
@@ -493,7 +537,7 @@ story += [
         ["Yanuard Stevin Montialegre Bonilla", "Backend POO, API, persistencia, integración y documentación.", "24 h"],
         ["Luis Enrique Lemus Duque", "Pruebas funcionales, revisión de resultados y documentación.", "24 h"],
         ["Total", "Trabajo grupal estimado", "72 h"],
-    ], [2*inch, 4.2*inch, 0.8*inch], font=7.2),
+    ], [1.7*inch, 4.05*inch, 0.75*inch], font=7.2),
     P("Control de calidad", "H2X"),
     P("La integración continua valida Python 3.12 y 3.14. Las capturas incluidas en este manual se generan ejecutando la aplicación en GitHub Actions; por tanto, corresponden a la interfaz implementada y no a mockups independientes."),
     PageBreak()
@@ -512,7 +556,7 @@ story += [
         ["Líneas de código", "ImageAnalyzer, servicio, API, JavaScript y trazabilidad.", "5/5"],
         ["Desarrollo del tema", "Cuatro ítems, PDF, repositorio, instalación, pruebas, APA.", "5/5"],
         ["Total proyectado", "Sujeto a evaluación de la docente.", "15/15"],
-    ], [1.85*inch, 4.35*inch, 0.8*inch], font=7.2),
+    ], [1.65*inch, 4.1*inch, 0.75*inch], font=7.2),
     PageBreak()
 ]
 
