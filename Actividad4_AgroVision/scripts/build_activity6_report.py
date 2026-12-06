@@ -2,16 +2,21 @@ from __future__ import annotations
 
 from pathlib import Path
 import re
+import textwrap
 
 from reportlab.lib import colors
-from reportlab.lib.enums import TA_CENTER, TA_LEFT
+from reportlab.lib.enums import TA_CENTER, TA_LEFT, TA_JUSTIFY
 from reportlab.lib.pagesizes import letter
 from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.lib.units import inch
 from reportlab.platypus import (
     SimpleDocTemplate, Paragraph, Spacer, PageBreak, Image, Table, TableStyle,
     Preformatted, KeepTogether
 )
+from reportlab.graphics.shapes import Drawing, Rect, String, Line, Polygon
+
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "docs" / "Actividad6_Entrega_Final_AgroVision_3_1_FINAL.pdf"
@@ -24,48 +29,84 @@ LIGHT = colors.HexColor("#EEF6F1")
 LINE = colors.HexColor("#D9E2DC")
 DANGER = colors.HexColor("#9B3D35")
 
+FONT_DIR = Path("/usr/share/fonts/truetype/liberation2")
+if (FONT_DIR / "LiberationSans-Regular.ttf").exists():
+    pdfmetrics.registerFont(TTFont("ArialLike", str(FONT_DIR / "LiberationSans-Regular.ttf")))
+    pdfmetrics.registerFont(TTFont("ArialLike-Bold", str(FONT_DIR / "LiberationSans-Bold.ttf")))
+    pdfmetrics.registerFont(TTFont("ArialLike-Italic", str(FONT_DIR / "LiberationSans-Italic.ttf")))
+else:
+    pdfmetrics.registerFont(TTFont("ArialLike", "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf"))
+    pdfmetrics.registerFont(TTFont("ArialLike-Bold", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"))
+    pdfmetrics.registerFont(TTFont("ArialLike-Italic", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Oblique.ttf"))
+
 styles = getSampleStyleSheet()
-styles.add(ParagraphStyle(name="CoverTitle", parent=styles["Title"], fontName="Helvetica-Bold",
-                          fontSize=22, leading=27, textColor=DARK, alignment=TA_CENTER, spaceAfter=14))
-styles.add(ParagraphStyle(name="CoverSub", parent=styles["Normal"], fontSize=11, leading=16,
-                          textColor=MUTED, alignment=TA_CENTER))
-styles.add(ParagraphStyle(name="H1X", parent=styles["Heading1"], fontName="Helvetica-Bold",
-                          fontSize=16, leading=20, textColor=GREEN, spaceAfter=9))
-styles.add(ParagraphStyle(name="H2X", parent=styles["Heading2"], fontName="Helvetica-Bold",
-                          fontSize=11.5, leading=14, textColor=DARK, spaceBefore=6, spaceAfter=5))
-styles.add(ParagraphStyle(name="BodyX", parent=styles["BodyText"], fontName="Helvetica",
-                          fontSize=9.3, leading=13.2, textColor=DARK, alignment=TA_LEFT, spaceAfter=6))
-styles.add(ParagraphStyle(name="SmallX", parent=styles["BodyText"], fontSize=8, leading=10.5,
-                          textColor=MUTED, spaceAfter=4))
-styles.add(ParagraphStyle(name="CaptionX", parent=styles["BodyText"], fontSize=7.7, leading=9.5,
-                          textColor=MUTED, alignment=TA_CENTER, spaceBefore=4, spaceAfter=6))
-styles.add(ParagraphStyle(name="TableNum", parent=styles["BodyText"], fontName="Helvetica-Bold",
-                          fontSize=9.3, leading=11, textColor=DARK, spaceBefore=5, spaceAfter=1))
-styles.add(ParagraphStyle(name="TableTitle", parent=styles["BodyText"], fontName="Helvetica-Oblique",
-                          fontSize=9.3, leading=11, textColor=DARK, spaceAfter=5))
-styles.add(ParagraphStyle(name="FigureNum", parent=styles["BodyText"], fontName="Helvetica-Bold",
-                          fontSize=9.3, leading=11, textColor=DARK, spaceBefore=5, spaceAfter=1))
-styles.add(ParagraphStyle(name="FigureTitle", parent=styles["BodyText"], fontName="Helvetica-Oblique",
-                          fontSize=9.3, leading=11, textColor=DARK, spaceAfter=5))
-styles.add(ParagraphStyle(name="CodeX", fontName="Courier", fontSize=6.4, leading=7.7,
-                          leftIndent=5, rightIndent=5, borderColor=LINE, borderWidth=0.5,
-                          borderPadding=6, backColor=colors.HexColor("#F7F9F7"), spaceAfter=7))
+styles.add(ParagraphStyle(name="CoverTitle", parent=styles["Title"], fontName="ArialLike-Bold",
+                          fontSize=18, leading=24, textColor=DARK, alignment=TA_CENTER, spaceAfter=14))
+styles.add(ParagraphStyle(name="CoverSub", parent=styles["Normal"], fontName="ArialLike",
+                          fontSize=12, leading=18, textColor=DARK, alignment=TA_CENTER, spaceAfter=2))
+styles.add(ParagraphStyle(name="H1X", parent=styles["Heading1"], fontName="ArialLike-Bold",
+                          fontSize=14, leading=18, textColor=DARK, spaceBefore=8, spaceAfter=8))
+styles.add(ParagraphStyle(name="H2X", parent=styles["Heading2"], fontName="ArialLike-Bold",
+                          fontSize=12, leading=18, textColor=DARK, spaceBefore=8, spaceAfter=5))
+styles.add(ParagraphStyle(name="BodyX", parent=styles["BodyText"], fontName="ArialLike",
+                          fontSize=12, leading=18, textColor=DARK, alignment=TA_JUSTIFY,
+                          firstLineIndent=0.5*inch, spaceAfter=6))
+styles.add(ParagraphStyle(name="BodyNoIndent", parent=styles["BodyText"], fontName="ArialLike",
+                          fontSize=12, leading=18, textColor=DARK, alignment=TA_JUSTIFY, spaceAfter=6))
+styles.add(ParagraphStyle(name="SmallX", parent=styles["BodyText"], fontName="ArialLike",
+                          fontSize=9.5, leading=13, textColor=MUTED, spaceAfter=4))
+styles.add(ParagraphStyle(name="TableNum", parent=styles["BodyText"], fontName="ArialLike-Bold",
+                          fontSize=11, leading=14, textColor=DARK, spaceBefore=6, spaceAfter=1))
+styles.add(ParagraphStyle(name="TableTitle", parent=styles["BodyText"], fontName="ArialLike-Italic",
+                          fontSize=11, leading=14, textColor=DARK, spaceAfter=5))
+styles.add(ParagraphStyle(name="FigureNum", parent=styles["BodyText"], fontName="ArialLike-Bold",
+                          fontSize=11, leading=14, textColor=DARK, spaceBefore=6, spaceAfter=1))
+styles.add(ParagraphStyle(name="FigureTitle", parent=styles["BodyText"], fontName="ArialLike-Italic",
+                          fontSize=11, leading=14, textColor=DARK, spaceAfter=5))
+styles.add(ParagraphStyle(name="CodeX", fontName="Courier", fontSize=7.2, leading=9.2,
+                          leftIndent=4, rightIndent=4, borderColor=LINE, borderWidth=0.4,
+                          borderPadding=6, backColor=colors.HexColor("#F7F9F7"), spaceAfter=8))
+styles.add(ParagraphStyle(name="TableCell", parent=styles["BodyText"], fontName="ArialLike",
+                          fontSize=9.3, leading=12, textColor=DARK, alignment=TA_LEFT))
+styles.add(ParagraphStyle(name="TableHead", parent=styles["BodyText"], fontName="ArialLike-Bold",
+                          fontSize=9.3, leading=12, textColor=DARK, alignment=TA_LEFT))
+styles.add(ParagraphStyle(name="ReferenceX", parent=styles["BodyText"], fontName="ArialLike",
+                          fontSize=12, leading=18, textColor=DARK, alignment=TA_LEFT,
+                          leftIndent=0.5*inch, firstLineIndent=-0.5*inch, spaceAfter=6))
 
 def footer(canvas, doc):
     canvas.saveState()
     canvas.setStrokeColor(LINE)
-    canvas.line(0.7*inch, 0.55*inch, 7.8*inch, 0.55*inch)
-    canvas.setFont("Helvetica", 7.5)
+    canvas.line(1.0*inch, 0.58*inch, 7.5*inch, 0.58*inch)
+    canvas.setFont("ArialLike", 8)
     canvas.setFillColor(MUTED)
-    canvas.drawString(0.72*inch, 0.36*inch, "Proyecto de Software - Actividad 6 - AgroVision 3.1")
-    canvas.drawRightString(7.78*inch, 0.36*inch, str(doc.page))
+    canvas.drawString(1.0*inch, 0.38*inch, "Proyecto de Software - Actividad 6 - AgroVision 3.1")
+    canvas.drawRightString(7.5*inch, 0.38*inch, str(doc.page))
     canvas.restoreState()
 
 def P(text, style="BodyX"):
     return Paragraph(text, styles[style])
 
+def _wrap_code_line(line: str, width: int = 88) -> list[str]:
+    if len(line) <= width:
+        return [line]
+    indent = re.match(r"\s*", line).group(0)
+    continuation = indent + "    "
+    return textwrap.wrap(
+        line,
+        width=width,
+        subsequent_indent=continuation,
+        break_long_words=True,
+        break_on_hyphens=False,
+        replace_whitespace=False,
+        drop_whitespace=False,
+    ) or [line]
+
 def code(text):
-    return Preformatted(text.rstrip(), styles["CodeX"])
+    wrapped = []
+    for raw_line in text.rstrip().splitlines():
+        wrapped.extend(_wrap_code_line(raw_line))
+    return Preformatted("\n".join(wrapped), styles["CodeX"])
 
 def img(name, width=6.9*inch, height=None):
     path = SHOTS / name
@@ -89,35 +130,58 @@ TABLE_TITLES = [
 ]
 _table_index = 0
 
-def table(data, widths, header=True, font=7.5):
+def _table_paragraph(value, header=False):
+    style = styles["TableHead"] if header else styles["TableCell"]
+    safe = str(value).replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+    return Paragraph(safe, style)
+
+def table(data, widths, header=True, font=9.3):
     global _table_index
-    t = Table(data, colWidths=widths, repeatRows=1 if header else 0, splitByRow=1)
-    commands = [
-        ("GRID", (0,0), (-1,-1), 0.4, LINE),
+    rows = []
+    for row_index, row in enumerate(data):
+        rows.append([
+            _table_paragraph(cell, header=header and row_index == 0)
+            for cell in row
+        ])
+    t = Table(rows, colWidths=widths, repeatRows=1 if header else 0, splitByRow=1, hAlign="LEFT")
+    t.setStyle(TableStyle([
         ("VALIGN", (0,0), (-1,-1), "TOP"),
-        ("FONTNAME", (0,0), (-1,-1), "Helvetica"),
-        ("FONTSIZE", (0,0), (-1,-1), font),
-        ("LEADING", (0,0), (-1,-1), font+2),
         ("LEFTPADDING", (0,0), (-1,-1), 5),
         ("RIGHTPADDING", (0,0), (-1,-1), 5),
         ("TOPPADDING", (0,0), (-1,-1), 5),
         ("BOTTOMPADDING", (0,0), (-1,-1), 5),
-    ]
-    if header:
-        commands += [
-            ("BACKGROUND", (0,0), (-1,0), GREEN),
-            ("TEXTCOLOR", (0,0), (-1,0), colors.white),
-            ("FONTNAME", (0,0), (-1,0), "Helvetica-Bold"),
-        ]
-    t.setStyle(TableStyle(commands))
+        ("LINEABOVE", (0,0), (-1,0), 0.8, DARK),
+        ("LINEBELOW", (0,0), (-1,0), 0.6, DARK),
+        ("LINEBELOW", (0,-1), (-1,-1), 0.8, DARK),
+    ]))
     _table_index += 1
     title = TABLE_TITLES[_table_index - 1] if _table_index <= len(TABLE_TITLES) else ""
-    return KeepTogether([
-        P(f"Tabla {_table_index}", "TableNum"),
-        P(title, "TableTitle"),
-        t,
-    ])
+    return KeepTogether([P(f"Tabla {_table_index}", "TableNum"), P(title, "TableTitle"), t])
 
+def class_diagram():
+    d = Drawing(468, 315)
+    def box(x, y, w, h, title, lines):
+        d.add(Rect(x, y, w, h, strokeColor=DARK, fillColor=colors.white, strokeWidth=1))
+        d.add(Rect(x, y+h-24, w, 24, strokeColor=DARK, fillColor=LIGHT, strokeWidth=1))
+        d.add(String(x+7, y+h-16, title, fontName="ArialLike-Bold", fontSize=8.3, fillColor=DARK))
+        ty = y+h-38
+        for line in lines:
+            d.add(String(x+7, ty, line, fontName="ArialLike", fontSize=7.0, fillColor=DARK))
+            ty -= 12
+    def arrow(x1, y1, x2, y2):
+        d.add(Line(x1, y1, x2, y2, strokeColor=MUTED, strokeWidth=1))
+        d.add(Polygon([x2,y2,x2-5,y2+3,x2-5,y2-3], fillColor=MUTED, strokeColor=MUTED))
+    box(164, 245, 140, 58, "FastAPI / main.py", ["endpoints HTTP", "Depends(require_user)"])
+    box(8, 135, 132, 72, "AuthService", ["register()", "login()", "logout()"])
+    box(168, 135, 132, 72, "PlotService", ["create()", "list()"])
+    box(328, 135, 132, 72, "AnalysisService", ["create_analysis()", "list_analyses()", "stats()"])
+    box(58, 20, 188, 82, "SQLiteAnalysisRepository", ["users / sessions", "plots / analyses", "save(), list(), stats()"])
+    box(298, 20, 158, 82, "ImageAnalyzer", ["analyze()", "_calculate_metrics()", "_classify()"])
+    arrow(234,245,74,207); arrow(234,245,234,207); arrow(234,245,394,207)
+    arrow(74,135,150,102); arrow(234,135,170,102); arrow(394,135,376,102)
+    return d
+
+def read(path):
 def read(path):
     return (ROOT / path).read_text(encoding="utf-8")
 
@@ -148,10 +212,25 @@ def function_block(text, function_name):
     end = min(candidates) if candidates else len(text)
     return text[idx:end].rstrip()
 
+def decorated_block(text, decorator_line):
+    start = text.find(decorator_line)
+    if start < 0:
+        return f"# Bloque {decorator_line} no encontrado"
+    next_decorator = text.find("\n@app.", start + 1)
+    return text[start: next_decorator if next_decorator >= 0 else len(text)].rstrip()
+
+def js_segment(text, start_marker, end_marker):
+    start = text.find(start_marker)
+    if start < 0:
+        return f"// Segmento {start_marker} no encontrado"
+    end = text.find(end_marker, start + len(start_marker))
+    return text[start: end if end >= 0 else len(text)].rstrip()
+
 analyzer = read("app/analyzer.py")
 services = read("app/services.py")
 main_py = read("app/main.py")
 domain = read("app/domain.py")
+database = read("app/database.py")
 app_js = read("app/static/app.js")
 
 story = []
